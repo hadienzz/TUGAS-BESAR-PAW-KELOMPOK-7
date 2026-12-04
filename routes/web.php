@@ -1,0 +1,31 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GymProfileController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\PackageController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReportController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [AuthController::class, 'create'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'store'])->middleware('throttle:6,1')->name('login.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/keluar', [AuthController::class, 'destroy'])->name('logout');
+    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/profil', [GymProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [GymProfileController::class, 'update'])->name('profile.update');
+    Route::get('/wawancara', [GymProfileController::class, 'interview'])->name('interview.edit');
+    Route::put('/wawancara', [GymProfileController::class, 'updateInterview'])->name('interview.update');
+
+    Route::resource('member', MemberController::class)->except('destroy')->names('members');
+    Route::resource('paket', PackageController::class)->only(['index', 'store', 'edit', 'update'])
+        ->parameters(['paket' => 'package'])->names('packages');
+    Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('/pembayaran/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+    Route::get('/laporan', ReportController::class)->name('reports.index');
+});
