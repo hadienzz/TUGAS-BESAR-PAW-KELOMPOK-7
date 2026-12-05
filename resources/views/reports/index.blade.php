@@ -19,7 +19,13 @@
         @include('partials.pagination', ['items' => $payments])
     </section>
     <section class="panel">
-        <div class="section-head"><h2>Per metode</h2></div>
+        <div class="section-head">
+    <h2>Transaksi</h2>
+
+    <a href="{{ route('reports.export', $range) }}" class="button primary">
+        Export CSV
+    </a>
+</div>
         @foreach (\App\Models\Payment::METHODS as $method => $label)
             <div class="expiry-row"><span>{{ $label }}</span><strong>Rp{{ number_format($totals->get($method)?->income ?? 0, 0, ',', '.') }}</strong></div>
         @endforeach

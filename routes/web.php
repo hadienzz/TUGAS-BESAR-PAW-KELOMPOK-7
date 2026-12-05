@@ -27,5 +27,9 @@ Route::middleware('auth')->group(function () {
         ->parameters(['paket' => 'package'])->names('packages');
     Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
     Route::get('/pembayaran/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+    
     Route::get('/laporan', ReportController::class)->name('reports.index');
+
+    Route::get('/laporan/export', [ReportController::class, 'export'])
+        ->name('reports.export');
 });
