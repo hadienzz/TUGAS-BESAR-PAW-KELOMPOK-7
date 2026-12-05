@@ -2,6 +2,13 @@
 
 Aplikasi Laravel MVC untuk pencatatan membership UMKM gym. Aplikasi memakai Blade, Eloquent, SQLite, dan zona waktu Asia/Jakarta. Membutuhkan PHP 8.2 atau lebih baru dengan `pdo_sqlite`, serta Composer.
 
+# anggota kelompok
+1. Deden 
+2. kian
+3. hadin
+4. pramandhika
+5. izzah 
+
 ## Menjalankan aplikasi
 
 Jalankan dari folder proyek.
