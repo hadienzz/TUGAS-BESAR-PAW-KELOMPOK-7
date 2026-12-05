@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Package;
+use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,9 @@ class PackageController extends Controller
     {
         return view('packages.index', [
             'package' => new Package(['is_available' => true]),
-            'packages' => Package::orderByDesc('is_available')->orderBy('duration_days')->paginate(15),
+            'packages' => Package::orderByDesc('is_available')
+                ->orderBy('duration_days')
+                ->paginate(15),
         ]);
     }
 
@@ -22,7 +25,8 @@ class PackageController extends Controller
     {
         Package::create($this->validatePackage($request, new Package));
 
-        return to_route('packages.index')->with('success', 'Paket membership ditambahkan.');
+        return to_route('packages.index')
+            ->with('success', 'Paket membership ditambahkan.');
     }
 
     public function edit(Package $package): View
@@ -34,12 +38,29 @@ class PackageController extends Controller
     {
         $package->update($this->validatePackage($request, $package));
 
-        return to_route('packages.index')->with('success', 'Paket membership diperbarui.');
+        return to_route('packages.index')
+            ->with('success', 'Paket membership diperbarui.');
+    }
+
+    public function destroy(Package $package): RedirectResponse
+    {
+        $hasPayments = Payment::where('package_id', $package->id)->exists();
+
+        if ($hasPayments) {
+            return to_route('packages.index')
+                ->with('error', 'Paket tidak dapat dihapus karena sudah memiliki riwayat pembayaran.');
+        }
+
+        $package->delete();
+
+        return to_route('packages.index')
+            ->with('success', 'Paket membership berhasil dihapus.');
     }
 
     private function validatePackage(Request $request, Package $package): array
     {
         $name = Rule::unique('packages', 'name');
+
         if ($package->exists) {
             $name->ignore($package);
         }

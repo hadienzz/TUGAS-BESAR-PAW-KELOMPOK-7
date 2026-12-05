@@ -23,8 +23,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/wawancara', [GymProfileController::class, 'updateInterview'])->name('interview.update');
 
     Route::resource('member', MemberController::class)->except('destroy')->names('members');
-    Route::resource('paket', PackageController::class)->only(['index', 'store', 'edit', 'update'])
-        ->parameters(['paket' => 'package'])->names('packages');
+    Route::resource('paket', PackageController::class)
+    ->only(['index', 'store', 'edit', 'update', 'destroy'])
+    ->parameters(['paket' => 'package'])
+    ->names('packages');
     Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
     Route::get('/pembayaran/{payment}', [PaymentController::class, 'show'])->name('payments.show');
     
