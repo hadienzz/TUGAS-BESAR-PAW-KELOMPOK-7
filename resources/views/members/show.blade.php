@@ -2,7 +2,15 @@
 @section('title', $member->name)
 @section('content')
 <header class="page-head">
-    <div><a class="back" href="{{ route('members.index') }}">← Semua member</a><h1>{{ $member->name }}</h1></div>
+    <div class="member-head-left">
+        <a class="back-arrow-btn" href="{{ route('members.index') }}" aria-label="Kembali ke daftar member" title="Kembali">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </a>
+        <h1>{{ $member->name }}</h1>
+    </div>
     <a class="button" href="{{ route('members.edit', $member) }}">Edit data</a>
 </header>
 <div class="dashboard-grid">
@@ -50,4 +58,35 @@
     @include('payments.table', ['showMember' => false])
     @include('partials.pagination', ['items' => $payments])
 </section>
+
+<style>
+    .member-head-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .member-head-left h1 {
+        margin: 0;
+    }
+
+    .back-arrow-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--surface, #fcfcf7);
+        border: 1px solid var(--line, #d9ded2);
+        color: var(--ink, #1e261d);
+        text-decoration: none;
+        transition: 0.15s ease;
+    }
+
+    .back-arrow-btn:hover {
+        background: var(--paper, #f4f5ee);
+        border-color: var(--muted, #546050);
+    }
+</style>
 @endsection

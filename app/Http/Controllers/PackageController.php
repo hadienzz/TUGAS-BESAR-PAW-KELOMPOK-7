@@ -11,13 +11,36 @@ use Illuminate\View\View;
 
 class PackageController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:all,available,unavailable'],
+        ]);
+
+        $search = $data['q'] ?? '';
+        $status = $data['status'] ?? 'all';
+
+        $packages = Package::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%");
+            })
+            ->when($status === 'available', function ($query) {
+                $query->where('is_available', true);
+            })
+            ->when($status === 'unavailable', function ($query) {
+                $query->where('is_available', false);
+            })
+            ->orderByDesc('is_available')
+            ->orderBy('duration_days')
+            ->paginate(15)
+            ->withQueryString();
+
         return view('packages.index', [
             'package' => new Package(['is_available' => true]),
-            'packages' => Package::orderByDesc('is_available')
-                ->orderBy('duration_days')
-                ->paginate(15),
+            'packages' => $packages,
+            'search' => $search,
+            'status' => $status,
         ]);
     }
 
