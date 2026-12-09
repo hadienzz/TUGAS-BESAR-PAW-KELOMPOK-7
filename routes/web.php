@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FoodController;
 use App\Http\Controllers\GymProfileController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\PackageController;
@@ -24,12 +25,16 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('member', MemberController::class)->except('destroy')->names('members');
     Route::resource('paket', PackageController::class)
-    ->only(['index', 'store', 'edit', 'update', 'destroy'])
-    ->parameters(['paket' => 'package'])
-    ->names('packages');
+        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->parameters(['paket' => 'package'])
+        ->names('packages');
+    Route::resource('makanan', FoodController::class)
+        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->parameters(['makanan' => 'food'])
+        ->names('foods');
     Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
     Route::get('/pembayaran/{payment}', [PaymentController::class, 'show'])->name('payments.show');
-    
+
     Route::get('/laporan', ReportController::class)->name('reports.index');
 
     Route::get('/laporan/export', [ReportController::class, 'export'])
