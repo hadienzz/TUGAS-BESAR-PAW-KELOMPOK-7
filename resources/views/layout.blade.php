@@ -17,6 +17,7 @@
                     ['dashboard', 'dashboard', 'Ringkasan'],
                     ['members.index', 'members.*', 'Member'],
                     ['packages.index', 'packages.*', 'Paket membership'],
+                    ['foods.index', 'foods.*', 'Katalog makanan'],
                     ['reports.index', 'reports.*', 'Laporan pendapatan'],
                     ['profile.edit', 'profile.*', 'Profil gym'],
                     ['interview.edit', 'interview.*', 'Catatan wawancara'],
