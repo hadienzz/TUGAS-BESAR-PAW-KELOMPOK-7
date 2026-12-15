@@ -18,6 +18,33 @@
 
         @include('partials.messages')
 
+        <form class="filters" method="get" action="{{ route('packages.index') }}">
+            <label>
+                Cari paket
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ $search }}"
+                    placeholder="Nama paket"
+                    maxlength="100">
+            </label>
+
+            <label>
+                Status paket
+                <select name="status">
+                    <option value="all" @selected($status === 'all')>Semua Paket</option>
+                    <option value="available" @selected($status === 'available')>Tersedia</option>
+                    <option value="unavailable" @selected($status === 'unavailable')>Nonaktif</option>
+                </select>
+            </label>
+
+            <button class="button" type="submit">Terapkan</button>
+
+            @if ($search !== '' || $status !== 'all')
+                <a href="{{ route('packages.index') }}" class="button reset-filter-link">Reset</a>
+            @endif
+        </form>
+
         <div class="table-wrap">
             <table>
                 <thead>
@@ -30,49 +57,75 @@
                 </thead>
 
                 <tbody>
-                    @forelse ($packages as $item)
+                    @if ($packages->isEmpty())
                         <tr>
-                            <td>
-                                {{ $item->name }}
-                                <small>{{ $item->duration_days }} hari</small>
-                            </td>
+                            <td colspan="4">
+                                <div class="empty-search-state">
+                                    <div class="empty-search-icon" aria-hidden="true">
+                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="11" cy="11" r="8"></circle>
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                        </svg>
+                                    </div>
 
-                            <td class="numeric">
-                                Rp{{ number_format($item->price, 0, ',', '.') }}
-                            </td>
-
-                            <td>
-                                <span @class(['badge', 'positive' => $item->is_available])>
-                                    {{ $item->is_available ? 'Tersedia' : 'Nonaktif' }}
-                                </span>
-                            </td>
-
-                            <td>
-                                <div class="package-actions">
-                                    <a href="{{ route('packages.edit', $item) }}"
-                                       aria-label="Edit paket {{ $item->name }}">
-                                        Edit
-                                    </a>
-
-                                    <button
-                                        type="button"
-                                        class="delete-package-button"
-                                        onclick="openPackageDeleteModal(
-                                            '{{ route('packages.destroy', $item) }}',
-                                            @js($item->name)
-                                        )">
-                                        Hapus
-                                    </button>
+                                    @if ($search !== '')
+                                        <strong>Paket "{{ $search }}" tidak ditemukan</strong>
+                                        <p>Coba periksa kembali ejaan atau gunakan kata kunci nama paket yang lain.</p>
+                                        <a href="{{ route('packages.index') }}" class="btn-reset-empty">Tampilkan semua paket</a>
+                                    @elseif ($status === 'available')
+                                        <strong>Tidak ada paket tersedia</strong>
+                                        <p>Saat ini belum ada paket membership yang berstatus tersedia.</p>
+                                        <a href="{{ route('packages.index') }}" class="btn-reset-empty">Tampilkan semua paket</a>
+                                    @elseif ($status === 'unavailable')
+                                        <strong>Tidak ada paket nonaktif</strong>
+                                        <p>Semua paket membership saat ini masih berstatus tersedia.</p>
+                                        <a href="{{ route('packages.index') }}" class="btn-reset-empty">Tampilkan semua paket</a>
+                                    @else
+                                        <strong>Belum ada paket membership</strong>
+                                        <p>Tambahkan paket pertama melalui form di samping untuk mulai menerima pendaftaran.</p>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="empty">
-                                Tambahkan paket pertama untuk mulai menerima pendaftaran membership.
-                            </td>
-                        </tr>
-                    @endforelse
+                    @else
+                        @foreach ($packages as $item)
+                            <tr>
+                                <td>
+                                    {{ $item->name }}
+                                    <small>{{ $item->duration_days }} hari</small>
+                                </td>
+
+                                <td class="numeric">
+                                    Rp{{ number_format($item->price, 0, ',', '.') }}
+                                </td>
+
+                                <td>
+                                    <span @class(['badge', 'positive' => $item->is_available])>
+                                        {{ $item->is_available ? 'Tersedia' : 'Nonaktif' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="package-actions">
+                                        <a href="{{ route('packages.edit', $item) }}"
+                                           aria-label="Edit paket {{ $item->name }}">
+                                            Edit
+                                        </a>
+
+                                        <button
+                                            type="button"
+                                            class="delete-package-button"
+                                            onclick="openPackageDeleteModal(
+                                                '{{ route('packages.destroy', $item) }}',
+                                                @js($item->name)
+                                            )">
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    @endif
                 </tbody>
             </table>
         </div>
@@ -94,7 +147,6 @@
     </section>
 </div>
 
-{{-- Popup konfirmasi hapus --}}
 <div id="packageDeleteModal" class="package-delete-modal" aria-hidden="true">
     <div class="package-delete-box" role="dialog" aria-modal="true"
          aria-labelledby="packageDeleteTitle">
@@ -128,6 +180,71 @@
 </div>
 
 <style>
+    .filters {
+        align-items: flex-end;
+    }
+
+    .reset-filter-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        align-self: flex-end;
+        transform: translateY(9px);
+        text-decoration: none;
+    }
+
+    .empty-search-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 36px 20px;
+        color: var(--muted, #546050);
+    }
+
+    .empty-search-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #eef3ec;
+        color: #536b55;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+    }
+
+    .empty-search-state strong {
+        font-size: 15px;
+        color: var(--ink, #1e261d);
+        margin-bottom: 6px;
+    }
+
+    .empty-search-state p {
+        font-size: 13.5px;
+        max-width: 320px;
+        margin: 0 0 16px;
+        line-height: 1.5;
+    }
+
+    .btn-reset-empty {
+        display: inline-block;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #536b55;
+        background: #f4f7f2;
+        border: 1px solid #cfd8cb;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.15s ease;
+    }
+
+    .btn-reset-empty:hover {
+        background: #e6ede3;
+    }
+
     .package-actions {
         display: flex;
         align-items: center;

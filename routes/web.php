@@ -21,8 +21,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil', [GymProfileController::class, 'update'])->name('profile.update');
     Route::get('/wawancara', [GymProfileController::class, 'interview'])->name('interview.edit');
     Route::put('/wawancara', [GymProfileController::class, 'updateInterview'])->name('interview.update');
-
-    Route::resource('member', MemberController::class)->except('destroy')->names('members');
+    
+    Route::resource('member', MemberController::class)->names('members');
     Route::resource('paket', PackageController::class)
     ->only(['index', 'store', 'edit', 'update', 'destroy'])
     ->parameters(['paket' => 'package'])
