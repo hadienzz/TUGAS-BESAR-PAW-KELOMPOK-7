@@ -20,8 +20,35 @@
             <div><dt>Nomor HP</dt><dd>{{ $member->phone }}</dd></div>
             <div><dt>Email</dt><dd>{{ $member->email ?? '—' }}</dd></div>
             <div><dt>Tanggal terdaftar</dt><dd>{{ $member->joined_on->translatedFormat('j F Y') }}</dd></div>
-            <div><dt>Akhir periode terakhir</dt><dd>{{ $member->latestMembership?->ends_on->translatedFormat('j F Y') ?? '—' }}</dd></div>
         </dl>
+        <div class="membership-period">
+            <div class="membership-period-head">
+                <div>
+                    <span>Periode membership</span>
+                    <strong>{{ $member->membership_status }}</strong>
+                </div>
+                @include('members.status')
+            </div>
+            @if ($member->latestMembership)
+                <div class="membership-dates">
+                    <div>
+                        <span>Aktif dari</span>
+                        <time datetime="{{ $member->latestMembership->starts_on->toDateString() }}">
+                            {{ $member->latestMembership->starts_on->translatedFormat('j F Y') }}
+                        </time>
+                    </div>
+                    <div class="membership-date-arrow" aria-hidden="true">→</div>
+                    <div>
+                        <span>Sampai</span>
+                        <time datetime="{{ $member->latestMembership->ends_on->toDateString() }}">
+                            {{ $member->latestMembership->ends_on->translatedFormat('j F Y') }}
+                        </time>
+                    </div>
+                </div>
+            @else
+                <p class="membership-empty">Member belum memiliki periode membership aktif.</p>
+            @endif
+        </div>
     </section>
     <section class="panel">
         <h2>Catat pembayaran</h2>
@@ -87,6 +114,74 @@
     .back-arrow-btn:hover {
         background: var(--paper, #f4f5ee);
         border-color: var(--muted, #546050);
+    }
+
+    .membership-period {
+        margin-top: 14px;
+        padding: 14px;
+        border: 1px solid var(--line, #d9ded2);
+        border-radius: 10px;
+        background: var(--paper, #f4f5ee);
+    }
+
+    .membership-period-head,
+    .membership-dates {
+        display: flex;
+        align-items: center;
+    }
+
+    .membership-period-head {
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .membership-period-head > div,
+    .membership-dates > div:not(.membership-date-arrow) {
+        display: grid;
+        gap: 3px;
+    }
+
+    .membership-period-head span,
+    .membership-dates span {
+        color: var(--muted, #546050);
+        font-size: 12px;
+    }
+
+    .membership-period-head strong,
+    .membership-dates time {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .membership-dates {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 10px;
+        align-items: end;
+        padding-top: 12px;
+        border-top: 1px solid var(--line, #d9ded2);
+    }
+
+    .membership-date-arrow {
+        color: var(--muted, #546050);
+        padding-bottom: 1px;
+    }
+
+    .membership-empty {
+        border-top: 1px solid var(--line, #d9ded2);
+        padding-top: 12px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 480px) {
+        .membership-dates {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .membership-date-arrow {
+            display: none;
+        }
     }
 </style>
 @endsection

@@ -1,4 +1,4 @@
-# Ruang Gym
+# Metamorgana Fitness
 
 Aplikasi Laravel MVC untuk pencatatan membership UMKM gym. Aplikasi memakai Blade, Eloquent, SQLite, dan zona waktu Asia/Jakarta. Membutuhkan PHP 8.2 atau lebih baru dengan `pdo_sqlite`, serta Composer.
 
