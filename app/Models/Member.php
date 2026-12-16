@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Member extends Model
 {
+    public const MEMBERSHIP_EXPIRY_WARNING_DAYS = 7;
+
     protected $fillable = ['name', 'phone', 'email', 'joined_on'];
 
     protected function casts(): array
@@ -35,14 +37,33 @@ class Member extends Model
             ->whereDate('ends_on', '>=', $today));
     }
 
+    public function scopeExpiringSoon(Builder $query): Builder
+    {
+        $today = today();
+        $warningEnd = $today->copy()->addDays(self::MEMBERSHIP_EXPIRY_WARNING_DAYS);
+
+        return $query->whereHas('latestMembership', fn (Builder $membership) => $membership
+            ->whereDate('ends_on', '>=', $today)
+            ->whereDate('ends_on', '<=', $warningEnd));
+    }
+
     public function getMembershipStatusAttribute(): string
     {
-        $endsOn = $this->latestMembership?->ends_on;
+        $membership = $this->latestMembership;
+        $endsOn = $membership?->ends_on;
 
         if ($endsOn === null) {
             return 'Belum berlangganan';
         }
 
-        return $endsOn->lt(today()) ? 'Berakhir' : 'Aktif';
+        $today = today();
+
+        if ($endsOn->lt($today)) {
+            return 'Berakhir';
+        }
+
+        return $endsOn->lte($today->copy()->addDays(self::MEMBERSHIP_EXPIRY_WARNING_DAYS))
+            ? 'Segera Berakhir'
+            : 'Aktif';
     }
 }

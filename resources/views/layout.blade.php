@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Ringkasan') · Ruang Gym</title>
+    <title>@yield('title', 'Ringkasan') · Metamorgana Fitness</title>
     <link rel="stylesheet" href="{{ asset('gym.css') }}">
 </head>
 <body>
@@ -11,7 +11,7 @@
 @auth
     <div class="shell">
         <aside class="sidebar">
-            <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark" aria-hidden="true"></span> Ruang<span>Gym</span></a>
+            <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark" aria-hidden="true"></span> Metamorgana Fitness</a>
             <nav aria-label="Menu utama">
                 @foreach ([
                     ['dashboard', 'dashboard', 'Ringkasan'],

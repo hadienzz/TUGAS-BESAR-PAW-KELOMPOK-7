@@ -2,7 +2,7 @@
 @section('title', 'Masuk')
 @section('content')
 <div class="login-cover">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Ruang<span>Gym</span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Metamorgana Fitness</div>
     <p>Operasional<br>gym Anda.</p>
 </div>
 <div class="login-form">

@@ -33,7 +33,7 @@ class GymDemoSeeder extends Seeder
             ]);
 
             GymProfile::current()->fill([
-                'name' => 'Ruang Gym (Demo)',
+                'name' => 'Metamorgana Fitness',
                 'owner' => 'Pengelola Demo',
                 'opened_on' => '2023-08-01',
                 'staff_count' => 4,
