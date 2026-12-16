@@ -62,6 +62,12 @@ class GymWorkflowTest extends TestCase
         $this->assertSame('2026-11-12', $first->starts_on->toDateString());
         $this->assertSame('2026-11-12', $first->ends_on->toDateString());
         $this->assertSame(1, Member::active()->count());
+        $this->get('/member/1')
+            ->assertOk()
+            ->assertSee('Periode membership')
+            ->assertSee('Aktif dari')
+            ->assertSee('12 November 2026')
+            ->assertSee('Sampai');
         $this->get('/')->assertOk()->assertSee('Ari Uji')->assertSee('Rp25.000');
         $this->get('/pembayaran/1')->assertOk()->assertSee('TRX-00001')->assertSee('Rp25.000');
 
@@ -91,5 +97,149 @@ class GymWorkflowTest extends TestCase
 
         $this->post('/keluar')->assertRedirect('/masuk');
         $this->get('/member')->assertRedirect('/masuk');
+    }
+
+    public function test_member_status_badges_match_dashboard_expiry_window_and_active_filter(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 16)->startOfDay());
+        $operator = User::factory()->create();
+        $package = Package::create([
+            'name' => 'Paket Uji Status',
+            'duration_days' => 30,
+            'price' => 30000,
+            'is_available' => true,
+        ]);
+        $today = today();
+
+        $createMemberWithExpiry = function (string $name, int $daysUntilExpiry) use ($operator, $package, $today): Member {
+            $member = Member::create([
+                'name' => $name,
+                'phone' => '08123456789',
+                'joined_on' => $today,
+            ]);
+
+            $member->payments()->create([
+                'request_id' => (string) Str::uuid(),
+                'package_id' => $package->id,
+                'user_id' => $operator->id,
+                'package_name' => $package->name,
+                'amount' => $package->price,
+                'method' => 'tunai',
+                'paid_on' => $today,
+                'starts_on' => $today,
+                'ends_on' => $today->copy()->addDays($daysUntilExpiry),
+            ]);
+
+            return $member;
+        };
+
+        $createMemberWithExpiry('Berakhir Kemarin', -1);
+        $createMemberWithExpiry('Segera Hari Ini', 0);
+        $createMemberWithExpiry('Segera Hari Ketujuh', 7);
+        $createMemberWithExpiry('Aktif Lebih dari Tujuh Hari', 8);
+        Member::create([
+            'name' => 'Belum Berlangganan',
+            'phone' => '08123456780',
+            'joined_on' => $today,
+        ]);
+
+        $this->actingAs($operator)
+            ->get('/member?status=all')
+            ->assertOk()
+            ->assertSee('Berakhir Kemarin')
+            ->assertSee('Berakhir')
+            ->assertSee('Segera Hari Ini')
+            ->assertSee('Segera Hari Ketujuh')
+            ->assertSee('Segera Berakhir')
+            ->assertSee('Aktif Lebih dari Tujuh Hari')
+            ->assertSee('Belum Berlangganan');
+
+        $this->get('/member?status=active')
+            ->assertOk()
+            ->assertSee('3 member terdaftar')
+            ->assertSee('Segera Hari Ini')
+            ->assertSee('Segera Hari Ketujuh')
+            ->assertSee('Aktif Lebih dari Tujuh Hari')
+            ->assertDontSee('Berakhir Kemarin');
+
+        $this->get('/member?status=expired')
+            ->assertOk()
+            ->assertSee('1 member terdaftar')
+            ->assertSee('Berakhir Kemarin');
+
+        $this->get('/member?status=unsubscribed')
+            ->assertOk()
+            ->assertSee('1 member terdaftar')
+            ->assertSee('Belum Berlangganan');
+
+        $expiringNames = Member::query()->expiringSoon()->pluck('name')->all();
+        $this->assertEqualsCanonicalizing(
+            ['Segera Hari Ini', 'Segera Hari Ketujuh'],
+            $expiringNames
+        );
+    }
+
+    public function test_income_report_csv_has_excel_metadata_formatted_rows_and_filtered_summary(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 16)->startOfDay());
+        $operator = User::factory()->create();
+        $package = Package::create([
+            'name' => 'Paket Export',
+            'duration_days' => 30,
+            'price' => 55000,
+            'is_available' => true,
+        ]);
+        $member = Member::create([
+            'name' => 'Maya Export',
+            'phone' => '08123456789',
+            'joined_on' => today(),
+        ]);
+
+        foreach ([
+            ['2026-12-16', 55000],
+            ['2026-12-15', 10000],
+        ] as [$paidOn, $amount]) {
+            $member->payments()->create([
+                'request_id' => (string) Str::uuid(),
+                'package_id' => $package->id,
+                'user_id' => $operator->id,
+                'package_name' => $package->name,
+                'amount' => $amount,
+                'method' => 'transfer',
+                'paid_on' => $paidOn,
+                'starts_on' => $paidOn,
+                'ends_on' => $paidOn,
+            ]);
+        }
+
+        $response = $this->actingAs($operator)
+            ->get('/laporan/export?from=2026-12-16&to=2026-12-16')
+            ->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $this->assertStringContainsString(
+            'laporan-pendapatan-2026-12-16-sampai-2026-12-16.csv',
+            $response->headers->get('content-disposition')
+        );
+
+        $csv = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $csv = substr($csv, 3);
+
+        $this->assertStringContainsString(
+            "\"Laporan Pendapatan - Metamorgana Fitness\"\n\"Periode: 16 Des 2026 s/d 16 Des 2026\"\n\n",
+            $csv
+        );
+        $this->assertStringContainsString('"ID Transaksi";"Tanggal Pembayaran";"Nama Member";', $csv);
+        $this->assertStringContainsString(
+            '1;"16 Des 2026";"Maya Export";"Paket Export";Rp55.000;"Transfer bank";',
+            $csv
+        );
+        $this->assertStringContainsString(
+            "\n\"Total Pendapatan\";Rp55.000;;\"Jumlah Transaksi\";1\n",
+            $csv
+        );
+        $this->assertStringNotContainsString('15 Des 2026', $csv);
+        $this->assertStringNotContainsString('Rp10.000', $csv);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -56,21 +57,34 @@ class ReportController extends Controller
     {
         $range = $this->getRange($request);
 
-        $payments = $this->getPaymentQuery($range)
+        $query = $this->getPaymentQuery($range);
+        $payments = (clone $query)
             ->with(['member', 'user'])
             ->orderByDesc('paid_on')
             ->orderByDesc('id');
+        $summary = (clone $query)
+            ->selectRaw('COUNT(*) AS transaction_count, COALESCE(SUM(amount), 0) AS income')
+            ->first();
 
-        $filename = 'laporan-pendapatan-' .
-            $range['from'] . '-sampai-' . $range['to'] . '.csv';
+        $filename = 'laporan-pendapatan-'.
+            $range['from'].'-sampai-'.$range['to'].'.csv';
 
-        return response()->streamDownload(function () use ($payments) {
+        return response()->streamDownload(function () use ($payments, $range, $summary) {
             $handle = fopen('php://output', 'w');
 
-            // BOM agar karakter Indonesia terbaca dengan baik di Excel.
             fwrite($handle, "\xEF\xBB\xBF");
 
-            // Header CSV
+            $from = Carbon::parse($range['from'])
+                ->locale('id')
+                ->translatedFormat('j M Y');
+            $to = Carbon::parse($range['to'])
+                ->locale('id')
+                ->translatedFormat('j M Y');
+
+            fputcsv($handle, ['Laporan Pendapatan - Metamorgana Fitness'], ';');
+            fputcsv($handle, ["Periode: {$from} s/d {$to}"], ';');
+            fwrite($handle, "\n");
+
             fputcsv($handle, [
                 'ID Transaksi',
                 'Tanggal Pembayaran',
@@ -85,14 +99,23 @@ class ReportController extends Controller
             foreach ($payments->cursor() as $payment) {
                 fputcsv($handle, [
                     $payment->id,
-                    $payment->paid_on,
+                    $payment->paid_on->locale('id')->translatedFormat('j M Y'),
                     $payment->member?->name ?? '-',
                     $payment->package_name,
-                    $payment->amount,
+                    'Rp'.number_format($payment->amount, 0, ',', '.'),
                     Payment::METHODS[$payment->method] ?? $payment->method,
                     $payment->user?->name ?? '-',
                 ], ';');
             }
+
+            fwrite($handle, "\n");
+            fputcsv($handle, [
+                'Total Pendapatan',
+                'Rp'.number_format((int) $summary->income, 0, ',', '.'),
+                '',
+                'Jumlah Transaksi',
+                number_format((int) $summary->transaction_count, 0, ',', '.'),
+            ], ';');
 
             fclose($handle);
         }, $filename, [

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\GymProfile;
 use App\Models\Member;
 use App\Models\Payment;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -14,9 +13,7 @@ class DashboardController extends Controller
     {
         $today = today();
         $expiring = Member::query()->with('latestMembership')
-            ->whereHas('latestMembership', fn (Builder $query) => $query
-                ->whereDate('ends_on', '>=', $today)
-                ->whereDate('ends_on', '<=', $today->copy()->addDays(7)))
+            ->expiringSoon()
             ->get()
             ->sortBy(fn (Member $member) => $member->latestMembership->ends_on);
 

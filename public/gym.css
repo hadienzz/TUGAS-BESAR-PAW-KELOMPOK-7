@@ -81,6 +81,7 @@ td small { display: block; margin-top: .15rem; color: var(--muted); font-size: .
 .expiry-row time { color: var(--muted); font-size: .88rem; }
 .badge { display: inline-block; background: #e9ede5; color: #3c4c35; border-radius: .3rem; padding: .2rem .45rem; font-size: .76rem; font-weight: 700; white-space: nowrap; }
 .badge.positive { background: #dfefc7; color: #2c4a16; }
+.badge.soon { background: #f7e9bc; color: #704d08; }
 .badge.ended { background: #f1e3dc; color: #773b2b; }
 .form-stack { display: grid; gap: 1rem; }
 .form-stack > .button { justify-self: start; }
