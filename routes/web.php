@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FoodController;
@@ -32,6 +33,9 @@ Route::middleware('auth')->group(function () {
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['makanan' => 'food'])
         ->names('foods');
+    Route::get('/kehadiran', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::post('/kehadiran', [AttendanceController::class, 'store'])->name('attendances.store');
+    Route::delete('/kehadiran/{attendance}', [AttendanceController::class, 'destroy'])->name('attendances.destroy');
     Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
     Route::get('/pembayaran/{payment}', [PaymentController::class, 'show'])->name('payments.show');
 

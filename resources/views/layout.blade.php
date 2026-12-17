@@ -16,6 +16,7 @@
                 @foreach ([
                     ['dashboard', 'dashboard', 'Ringkasan'],
                     ['members.index', 'members.*', 'Member'],
+                    ['attendances.index', 'attendances.*', 'Check-in kehadiran'],
                     ['packages.index', 'packages.*', 'Paket membership'],
                     ['foods.index', 'foods.*', 'Katalog makanan'],
                     ['reports.index', 'reports.*', 'Laporan pendapatan'],

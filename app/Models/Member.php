@@ -23,6 +23,11 @@ class Member extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
     public function latestMembership(): HasOne
     {
         return $this->hasOne(Payment::class)->ofMany('ends_on', 'max');
