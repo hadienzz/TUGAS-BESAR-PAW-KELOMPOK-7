@@ -18,11 +18,29 @@ class GymProfile extends Model
         14 => 'Dari berbagai kendala tersebut, masalah apa yang paling ingin segera diperbaiki?',
     ];
 
-    protected $fillable = ['name', 'owner', 'opened_on', 'staff_count', 'services', 'interview_answers'];
+    protected $fillable = [
+        'name',
+        'owner',
+        'opened_on',
+        'staff_count',
+        'operational_hours',
+        'services',
+        'interview_answers',
+    ];
 
     protected function casts(): array
     {
-        return ['opened_on' => 'date', 'interview_answers' => 'array'];
+        return [
+            'opened_on' => 'date',
+            'interview_answers' => 'array',
+        ];
+    }
+
+    public function getFormattedOperationalHoursAttribute(): string
+    {
+        $hours = trim((string) ($this->operational_hours ?? ''));
+
+        return $hours !== '' ? $hours : 'Belum diatur';
     }
 
     public static function current(): self
