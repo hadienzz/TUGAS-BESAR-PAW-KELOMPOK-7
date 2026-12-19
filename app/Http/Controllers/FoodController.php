@@ -10,11 +10,39 @@ use Illuminate\View\View;
 
 class FoodController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->string('q'));
+        $category = trim((string) $request->string('category'));
+
+        $query = Food::query();
+
+        if ($search !== '') {
+            $escaped = addcslashes($search, '%_\\');
+
+            $query->where(function ($builder) use ($escaped) {
+                $builder->where('name', 'like', "%{$escaped}%")
+                    ->orWhere('description', 'like', "%{$escaped}%")
+                    ->orWhere('category', 'like', "%{$escaped}%");
+            });
+        }
+
+        if ($category !== '' && in_array($category, Food::CATEGORIES, true)) {
+            $query->where('category', $category);
+        }
+
+        $foods = $query
+            ->orderByDesc('is_available')
+            ->orderBy('category')
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
         return view('foods.index', [
             'food' => new Food(['is_available' => true]),
-            'foods' => Food::orderByDesc('is_available')->orderBy('category')->orderBy('name')->paginate(15),
+            'foods' => $foods,
+            'search' => $search,
+            'selectedCategory' => $category,
         ]);
     }
 
