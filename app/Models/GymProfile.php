@@ -18,7 +18,7 @@ class GymProfile extends Model
         14 => 'Dari berbagai kendala tersebut, masalah apa yang paling ingin segera diperbaiki?',
     ];
 
-    protected $fillable = ['name', 'owner', 'opened_on', 'staff_count', 'services', 'interview_answers'];
+    protected $fillable = ['name', 'owner', 'opened_on', 'staff_count', 'operational_hours', 'services', 'interview_answers'];
 
     protected function casts(): array
     {

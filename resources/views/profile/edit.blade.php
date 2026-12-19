@@ -12,6 +12,7 @@
             <label>Mulai beroperasi <input type="date" name="opened_on" value="{{ old('opened_on', $profile->opened_on?->toDateString()) }}" max="{{ today()->toDateString() }}" required></label>
             <label>Jumlah staf <input type="number" name="staff_count" value="{{ old('staff_count', $profile->staff_count) }}" placeholder="5" min="0" max="10000" required></label>
         </div>
+        <label>Jam operasional <input name="operational_hours" value="{{ old('operational_hours', $profile->operational_hours) }}" placeholder="Contoh: Senin–Sabtu, 06.00–22.00" maxlength="120"></label>
         <label>Layanan gym (opsional) <textarea name="services" rows="4" maxlength="2000" placeholder="Contoh, latihan beban dan personal trainer">{{ old('services', $profile->services) }}</textarea></label>
         <button class="button primary" type="submit">Simpan profil</button>
     </form>

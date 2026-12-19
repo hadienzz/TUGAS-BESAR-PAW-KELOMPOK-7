@@ -27,6 +27,7 @@ class GymProfileController extends Controller
             'owner' => ['required', 'string', 'max:120'],
             'opened_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'staff_count' => ['required', 'integer', 'between:0,10000'],
+            'operational_hours' => ['nullable', 'string', 'max:120'],
             'services' => ['nullable', 'string', 'max:2000'],
         ]))->save();
 
