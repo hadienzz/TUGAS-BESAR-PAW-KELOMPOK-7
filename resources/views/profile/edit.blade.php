@@ -6,6 +6,7 @@
     <form class="panel form-stack" method="post" action="{{ route('profile.update') }}">
         @csrf
         @method('PUT')
+        <fieldset @disabled(auth()->user()->isOwner()) class="form-stack">
         <label>Nama gym <input name="name" value="{{ old('name', $profile->name) }}" placeholder="Nama usaha" maxlength="120" required></label>
         <label>Pemilik atau pengelola <input name="owner" value="{{ old('owner', $profile->owner) }}" placeholder="Nama pemilik atau pengelola" maxlength="120" required></label>
         <div class="field-grid">
@@ -30,7 +31,7 @@
                 <span>Jam operasional</span>
                 <div class="hours-actions">
                     <small id="hours_preview_badge">{{ old('operational_hours', $profile->operational_hours) ?: 'Senin · 06:00 - 22:59' }}</small>
-                    <button type="button" class="button ghost hours-lock-btn" id="hours_lock_toggle" aria-pressed="true">Edit</button>
+                    <button type="button" class="button ghost hours-lock-btn" id="hours_lock_toggle" aria-pressed="true" @disabled(auth()->user()->isOwner())>Edit</button>
                 </div>
             </div>
 
@@ -96,7 +97,8 @@
         </div>
 
         <label>Layanan gym (opsional) <textarea name="services" rows="4" maxlength="2000" placeholder="Contoh, latihan beban dan personal trainer">{{ old('services', $profile->services) }}</textarea></label>
-        <button class="button primary" type="submit">Simpan profil</button>
+        @if(auth()->user()->isStaff())<button class="button primary" type="submit">Simpan profil</button>@endif
+        </fieldset>
     </form>
     <section class="panel">
         <div class="section-head"><h2>Member terdaftar</h2><a href="{{ route('members.index') }}">{{ $memberCount }} member</a></div>

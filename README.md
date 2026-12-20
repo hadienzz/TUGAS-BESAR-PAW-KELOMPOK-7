@@ -1,6 +1,6 @@
 # Metamorgana Fitness
 
-Aplikasi Laravel MVC untuk pencatatan membership UMKM gym. Aplikasi memakai Blade, Eloquent, SQLite, dan zona waktu Asia/Jakarta. Membutuhkan PHP 8.2 atau lebih baru dengan `pdo_sqlite`, serta Composer.
+Aplikasi Laravel MVC untuk pencatatan membership UMKM gym. Aplikasi memakai Blade, Eloquent, MySQL, dan zona waktu Asia/Jakarta. Membutuhkan PHP 8.2 atau lebih baru dengan `pdo_mysql`, serta Composer.
 
 # anggota kelompok
 1. Deden 
@@ -17,7 +17,7 @@ Jalankan dari folder proyek.
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
-php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS metamorgana_gym CHARACTER SET utf8mb4;"
 php artisan migrate
 php artisan serve
 ```
@@ -26,11 +26,11 @@ Jika `.env` dan database sudah tersedia, jalankan `php artisan migrate` lalu `ph
 
 Untuk mencoba dengan data contoh pada database lokal yang kosong, jalankan `php artisan db:seed --class=GymDemoSeeder`. Masuk dengan **demo@ruanggym.test** dan **RuangGymDemo!26**. Profil dan transaksi pada database demo adalah data fiktif. Isian jawaban wawancara tetap kosong. Gunakan database terpisah untuk data usaha.
 
-Untuk database usaha, buat akun pengelola dengan `php artisan gym:admin pengelola@contoh.id --name="Pengelola Gym"`. Masukkan kata sandi ketika diminta. Jika perlu database SQLite terpisah, buat file baru dan atur `DB_DATABASE` dengan path absolut ke file tersebut sebelum migrasi.
+Untuk database usaha, buat akun pengelola dengan `php artisan gym:admin pengelola@contoh.id --name="Pengelola Gym"`. Masukkan kata sandi ketika diminta. Untuk akun staf, gunakan opsi `--role=staf`. Atur DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD sesuai MySQL lokal.
 
 Untuk memperbarui checkout yang sudah ada, simpan perubahan lokal terlebih dahulu, lalu jalankan git pull --ff-only origin main, composer install dan php artisan migrate. Akun lama mempertahankan akses Owner.
 
-Untuk menguji kedua role pada lingkungan lokal, jalankan php artisan db:seed setelah migrasi. Akun contoh owner@metamorgana.test dan staf@metamorgana.test memakai kata sandi password.
+Untuk menguji role Owner dan Staff pada lingkungan lokal, jalankan php artisan db:seed setelah migrasi. Akun contoh owner@metamorgana.test dan staf@metamorgana.test memakai kata sandi password.
 
 ## Cakupan wawancara
 
@@ -56,3 +56,10 @@ Pembayaran dicatat manual setelah uang diterima. Nominal diambil dari paket pada
 - `resources/views` berisi halaman Blade. CSS disajikan langsung dari `public/gym.css`.
 
 Jalankan `php artisan test` untuk menguji alur membership dan laporan pada database tes. Gunakan `php artisan view:cache` untuk memeriksa kompilasi Blade.
+
+## Hak akses
+
+- Owner melihat dashboard, data operasional dan laporan pendapatan.
+- Staff mendaftarkan pelanggan beserta akun member, mengelola paket, pembayaran, kehadiran dan konfirmasi perpanjangan.
+- Member masuk dengan email dan kata sandi dari staf, mengajukan perpanjangan serta check-in saat membership aktif.
+- Untuk pengujian, buat database MySQL terpisah metamorgana_gym_test sebelum menjalankan php artisan test.

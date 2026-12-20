@@ -16,6 +16,7 @@ class PackageController extends Controller
         $data = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'in:all,available,unavailable'],
+            'sort' => ['nullable', 'in:duration,name,price_asc,price_desc'],
         ]);
 
         $search = $data['q'] ?? '';
@@ -31,8 +32,8 @@ class PackageController extends Controller
             ->when($status === 'unavailable', function ($query) {
                 $query->where('is_available', false);
             })
-            ->orderByDesc('is_available')
-            ->orderBy('duration_days')
+            ->orderBy(match ($data['sort'] ?? 'duration') { 'name' => 'name', 'price_asc', 'price_desc' => 'price', default => 'duration_days' }, ($data['sort'] ?? '') === 'price_desc' ? 'desc' : 'asc')
+            ->orderBy('id')
             ->paginate(15)
             ->withQueryString();
 
@@ -67,7 +68,7 @@ class PackageController extends Controller
 
     public function destroy(Package $package): RedirectResponse
     {
-        $hasPayments = Payment::where('package_id', $package->id)->exists();
+        $hasPayments = Payment::where('package_id', $package->id)->exists() || \App\Models\Renewal::where('package_id', $package->id)->exists();
 
         if ($hasPayments) {
             return to_route('packages.index')

@@ -48,6 +48,16 @@ class User extends Authenticatable
         ];
     }
 
+    public function isStaff(): bool
+    {
+        return $this->role === 'staf';
+    }
+
+    public function isMember(): bool
+    {
+        return $this->role === 'member';
+    }
+
     public function isOwner(): bool
     {
         return $this->role === 'owner';

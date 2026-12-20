@@ -7,7 +7,7 @@
         <h1>{{ $profile->name ?? 'Ringkasan operasional' }}</h1>
         @if ($profile->owner)<p>Dikelola oleh {{ $profile->owner }}</p>@endif
     </div>
-    <a class="button primary" href="{{ route('members.create') }}">+ Daftarkan member</a>
+    @if(auth()->user()->isStaff())<a class="button primary" href="{{ route('members.create') }}">+ Daftarkan member</a>@endif
 </header>
 <div class="stats">
     <div><span>Total member</span><strong>{{ number_format($memberCount, 0, ',', '.') }}</strong></div>

@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Member;
 use App\Models\Package;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +20,7 @@ class MemberController extends Controller
         $data = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'in:all,active,expired,unsubscribed'],
+            'sort' => ['nullable', 'in:newest,oldest,name_asc,name_desc'],
         ]);
 
         $search = $data['q'] ?? '';
@@ -41,12 +45,7 @@ class MemberController extends Controller
         $counts = [
             'all' => (clone $countQuery)->count(),
 
-            'active' => (clone $countQuery)->whereHas(
-                'latestMembership',
-                fn (Builder $payment) => $payment
-                    ->whereDate('starts_on', '<=', $today)
-                    ->whereDate('ends_on', '>=', $today)
-            )->count(),
+            'active' => (clone $countQuery)->active()->count(),
 
             'expired' => (clone $countQuery)->whereHas(
                 'latestMembership',
@@ -63,12 +62,7 @@ class MemberController extends Controller
         $applySearch($membersQuery);
 
         if ($status === 'active') {
-            $membersQuery->whereHas(
-                'latestMembership',
-                fn (Builder $payment) => $payment
-                    ->whereDate('starts_on', '<=', $today)
-                    ->whereDate('ends_on', '>=', $today)
-            );
+            $membersQuery->active();
         } elseif ($status === 'expired') {
             $membersQuery->whereHas(
                 'latestMembership',
@@ -80,7 +74,8 @@ class MemberController extends Controller
         }
 
         $members = $membersQuery
-            ->latest('id')
+            ->orderBy(match ($data['sort'] ?? 'newest') { 'name_asc', 'name_desc' => 'name', default => 'id' }, in_array($data['sort'] ?? 'newest', ['oldest', 'name_asc'], true) ? 'asc' : 'desc')
+            ->orderBy('id')
             ->paginate(15)
             ->withQueryString();
 
@@ -100,8 +95,10 @@ class MemberController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateMember($request);
-        $data['joined_on'] = today();
-        $member = Member::create($data);
+        $member = DB::transaction(function () use ($data) {
+            $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => 'member']);
+            return Member::create(['name' => $data['name'], 'phone' => $data['phone'], 'email' => $data['email'], 'joined_on' => today(), 'user_id' => $user->id]);
+        });
 
         return to_route('members.show', $member)
             ->with('success', 'Member terdaftar. Pembayaran dapat dicatat dari halaman ini.');
@@ -128,7 +125,16 @@ class MemberController extends Controller
 
     public function update(Request $request, Member $member): RedirectResponse
     {
-        $member->update($this->validateMember($request));
+        $data = $this->validateMember($request, $member);
+        DB::transaction(function () use ($member, $data) {
+            $account = $member->user_id ? User::findOrFail($member->user_id) : null;
+            if ($account) {
+                $account->update(['name' => $data['name'], 'email' => $data['email']] + (empty($data['password']) ? [] : ['password' => $data['password']]));
+            } elseif (!empty($data['password'])) {
+                $account = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => 'member']);
+            }
+            $member->update(['name' => $data['name'], 'phone' => $data['phone'], 'email' => $data['email'], 'user_id' => $account?->id]);
+        });
 
         return to_route('members.show', $member)
             ->with('success', 'Data member diperbarui.');
@@ -136,22 +142,29 @@ class MemberController extends Controller
 
     public function destroy(Member $member): RedirectResponse
     {
-        if ($member->payments()->exists()) {
-            return back()->with('error', 'Member tidak dapat dihapus karena sudah memiliki riwayat pembayaran.');
+        if ($member->payments()->exists() || $member->attendances()->exists() || \App\Models\Renewal::where('member_id', $member->id)->exists()) {
+            return back()->with('error', 'Member tidak dapat dihapus karena memiliki riwayat pembayaran, kehadiran, atau perpanjangan.');
         }
 
-        $member->delete();
+        DB::transaction(function () use ($member) {
+            $userId = $member->user_id;
+            $member->delete();
+            if ($userId) {
+                User::whereKey($userId)->where('role', 'member')->delete();
+            }
+        });
 
         return to_route('members.index')
             ->with('success', 'Data member berhasil dihapus.');
     }
 
-    private function validateMember(Request $request): array
+    private function validateMember(Request $request, ?Member $member = null): array
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:25', 'regex:/^\+?[0-9][0-9 ()-]{6,24}$/D'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => [(!$member || $member->user_id || $request->filled('password')) ? 'required' : 'nullable', 'email', 'max:255', Rule::unique('users')->ignore($member?->user_id)],
+            'password' => [$member ? 'nullable' : 'required', 'string', 'min:8', 'max:72'],
         ]);
     }
 }

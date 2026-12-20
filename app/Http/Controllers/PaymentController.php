@@ -28,6 +28,7 @@ class PaymentController extends Controller
     public function show(Payment $payment): View
     {
         $payment->load('member', 'user');
+        abort_if(auth()->user()->isMember() && $payment->member->user_id !== auth()->id(), 403);
 
         return view('payments.show', compact('payment'));
     }

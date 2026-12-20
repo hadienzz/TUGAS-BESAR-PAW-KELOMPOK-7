@@ -10,7 +10,7 @@
         @csrf
         <h1>Masuk</h1>
         @include('partials.messages')
-        <label>Email <input name="email" type="email" value="{{ old('email') }}" placeholder="pengelola@contoh.id" autocomplete="username" required></label>
+        <label>Email <input name="email" type="email" value="{{ old('email') }}" placeholder="nama@contoh.id" autocomplete="username" required></label>
         <label>Kata sandi <input name="password" type="password" autocomplete="current-password" required></label>
         <button class="button primary" type="submit">Masuk</button>
     </form>

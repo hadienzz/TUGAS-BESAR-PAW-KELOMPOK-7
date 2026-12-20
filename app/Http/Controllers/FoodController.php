@@ -15,7 +15,11 @@ class FoodController extends Controller
         $search = trim((string) $request->string('q'));
         $category = trim((string) $request->string('category'));
 
+        $data = $request->validate(['sort' => ['nullable', 'in:name,price_asc,price_desc'], 'status' => ['nullable', 'in:all,available,unavailable']]);
         $query = Food::query();
+        if (($data['status'] ?? 'all') !== 'all') {
+            $query->where('is_available', $data['status'] === 'available');
+        }
 
         if ($search !== '') {
             $escaped = addcslashes($search, '%_\\');
@@ -32,9 +36,8 @@ class FoodController extends Controller
         }
 
         $foods = $query
-            ->orderByDesc('is_available')
-            ->orderBy('category')
-            ->orderBy('name')
+            ->orderBy(($data['sort'] ?? 'name') === 'name' ? 'name' : 'price', ($data['sort'] ?? '') === 'price_desc' ? 'desc' : 'asc')
+            ->orderBy('id')
             ->paginate(15)
             ->withQueryString();
 

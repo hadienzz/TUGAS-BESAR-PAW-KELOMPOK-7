@@ -20,6 +20,9 @@ class ReportController extends Controller
         return $request->validate([
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'method' => ['nullable', 'in:'.implode(',', array_keys(Payment::METHODS))],
+            'sort' => ['nullable', 'in:newest,oldest,amount_asc,amount_desc'],
         ]);
     }
 
@@ -27,7 +30,9 @@ class ReportController extends Controller
     {
         return Payment::query()
             ->whereDate('paid_on', '>=', $range['from'])
-            ->whereDate('paid_on', '<=', $range['to']);
+            ->whereDate('paid_on', '<=', $range['to'])
+            ->when($range['q'] ?? null, fn ($query, $search) => $query->where(fn ($filter) => $filter->where('package_name', 'like', "%{$search}%")->orWhereHas('member', fn ($members) => $members->where('name', 'like', "%{$search}%"))))
+            ->when($range['method'] ?? null, fn ($query, $method) => $query->where('method', $method));
     }
 
     public function __invoke(Request $request): View
@@ -46,7 +51,7 @@ class ReportController extends Controller
             'income' => $totals->sum('income'),
             'transactionCount' => $totals->sum('transaction_count'),
             'payments' => $query->with(['member', 'user'])
-                ->orderByDesc('paid_on')
+                ->orderBy(in_array($range['sort'] ?? '', ['amount_asc', 'amount_desc'], true) ? 'amount' : 'paid_on', in_array($range['sort'] ?? '', ['oldest', 'amount_asc'], true) ? 'asc' : 'desc')
                 ->orderByDesc('id')
                 ->paginate(20)
                 ->withQueryString(),
@@ -60,7 +65,7 @@ class ReportController extends Controller
         $query = $this->getPaymentQuery($range);
         $payments = (clone $query)
             ->with(['member', 'user'])
-            ->orderByDesc('paid_on')
+            ->orderBy(in_array($range['sort'] ?? '', ['amount_asc', 'amount_desc'], true) ? 'amount' : 'paid_on', in_array($range['sort'] ?? '', ['oldest', 'amount_asc'], true) ? 'asc' : 'desc')
             ->orderByDesc('id');
         $summary = (clone $query)
             ->selectRaw('COUNT(*) AS transaction_count, COALESCE(SUM(amount), 0) AS income')

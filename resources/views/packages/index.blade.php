@@ -38,9 +38,10 @@
                 </select>
             </label>
 
+            <label>Urutkan<select name="sort">@foreach(['duration'=>'Durasi','name'=>'Nama A–Z','price_asc'=>'Harga terendah','price_desc'=>'Harga tertinggi'] as $value=>$label)<option value="{{ $value }}" @selected(request('sort') === $value)>{{ $label }}</option>@endforeach</select></label>
             <button class="button" type="submit">Terapkan</button>
 
-            @if ($search !== '' || $status !== 'all')
+            @if ($search !== '' || $status !== 'all' || request('sort'))
                 <a href="{{ route('packages.index') }}" class="button reset-filter-link">Reset</a>
             @endif
         </form>
@@ -106,7 +107,7 @@
                                 </td>
 
                                 <td>
-                                    <div class="package-actions">
+                                    @if(auth()->user()->isStaff())<div class="package-actions">
                                         <a href="{{ route('packages.edit', $item) }}"
                                            aria-label="Edit paket {{ $item->name }}">
                                             Edit
@@ -121,7 +122,7 @@
                                             )">
                                             Hapus
                                         </button>
-                                    </div>
+                                    </div>@endif
                                 </td>
                             </tr>
                         @endforeach
@@ -133,6 +134,7 @@
         @include('partials.pagination', ['items' => $packages])
     </section>
 
+    @if(auth()->user()->isStaff())
     <section class="panel">
         <h2>Tambah paket</h2>
 
@@ -145,6 +147,7 @@
             </button>
         </form>
     </section>
+    @endif
 </div>
 
 <div id="packageDeleteModal" class="package-delete-modal" aria-hidden="true">

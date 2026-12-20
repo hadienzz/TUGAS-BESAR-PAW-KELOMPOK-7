@@ -13,6 +13,7 @@
         <div class="section-head"><h2>Cari member</h2></div>
         <form method="get" action="{{ route('attendances.index') }}" class="filters">
             <input type="hidden" name="date" value="{{ $date->toDateString() }}">
+            <input type="hidden" name="sort" value="{{ request('sort', 'newest') }}">
             <label>Nama atau nomor HP
                 <input type="search" name="q" value="{{ $search }}" placeholder="Ketik nama atau nomor HP" maxlength="100">
             </label>
@@ -38,7 +39,9 @@
                                 <td>
                                     @if ($isCheckedIn)
                                         <span class="badge positive">Sudah check-in</span>
-                                    @elseif ($isActive)
+                                    @elseif ($isActive && auth()->user()->isOwner())
+                                        <span class="badge positive">Belum check-in</span>
+                                    @elseif ($isActive && auth()->user()->isStaff())
                                         <form method="post" action="{{ route('attendances.store') }}">
                                             @csrf
                                             <input type="hidden" name="member_id" value="{{ $member->id }}">
@@ -70,10 +73,11 @@
         <div><h2>Riwayat kehadiran</h2><p>{{ $date->translatedFormat('j F Y') }}</p></div>
     </div>
     <form method="get" action="{{ route('attendances.index') }}" class="filters">
-        <input type="hidden" name="q" value="{{ $search }}">
+        <label>Cari member<input type="search" name="q" value="{{ $search }}" placeholder="Nama atau nomor HP"></label>
         <label>Tanggal
             <input type="date" name="date" value="{{ $date->toDateString() }}" max="{{ today()->toDateString() }}">
         </label>
+        <label>Urutkan <select name="sort">@foreach (['newest'=>'Terbaru','oldest'=>'Terlama'] as $value => $label)<option value="{{ $value }}" @selected(request('sort') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Tampilkan</button>
     </form>
     <div class="table-wrap section-gap">
@@ -95,7 +99,7 @@
                         <td>@include('members.status', ['member' => $attendance->member])</td>
                         <td>{{ $attendance->user->name }}</td>
                         <td>
-                            @if ($attendance->attended_on->isToday())
+                            @if ($attendance->attended_on->isToday() && auth()->user()->isStaff())
                                 <form method="post" action="{{ route('attendances.destroy', $attendance) }}" style="display:inline" onsubmit="return confirm('Batalkan check-in {{ e($attendance->member->name) }}?')">
                                     @csrf @method('DELETE')
                                     <button type="submit">Batalkan</button>

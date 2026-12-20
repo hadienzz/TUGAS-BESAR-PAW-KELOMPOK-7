@@ -18,7 +18,7 @@ class AttendanceTest extends TestCase
     {
         $this->travelTo(now()->setDate(2026, 12, 17)->setTime(9, 0));
 
-        $operator = User::factory()->create();
+        $operator = User::factory()->create(['role' => 'staf']);
         $package = Package::create(['name' => 'Bulanan', 'duration_days' => 30, 'price' => 150000]);
 
         $active = Member::create(['name' => 'Nadia Putri', 'phone' => '081000000002', 'joined_on' => '2026-12-10']);
@@ -61,7 +61,7 @@ class AttendanceTest extends TestCase
     {
         $this->travelTo(now()->setDate(2026, 12, 17)->setTime(9, 0));
 
-        $operator = User::factory()->create();
+        $operator = User::factory()->create(['role' => 'staf']);
         $package = Package::create(['name' => 'Bulanan', 'duration_days' => 30, 'price' => 150000]);
         $member = Member::create(['name' => 'Rani Safitri', 'phone' => '081000000004', 'joined_on' => '2026-12-01']);
         $this->addMembership($member, $package, $operator, '2026-12-01', '2027-01-15');

@@ -9,7 +9,7 @@
     @csrf
     @method('PUT')
     @foreach (['B. Proses bisnis saat ini' => [6, 7, 8, 9, 10], 'C. Identifikasi permasalahan' => [11, 12, 13, 14]] as $section => $numbers)
-        <fieldset class="panel form-stack">
+        <fieldset class="panel form-stack" @disabled(auth()->user()->isOwner())>
             <legend>{{ $section }}</legend>
             @foreach ($numbers as $number)
                 <label>{{ $number }}. {{ \App\Models\GymProfile::QUESTIONS[$number] }}
@@ -18,6 +18,6 @@
             @endforeach
         </fieldset>
     @endforeach
-    <button class="button primary" type="submit">Simpan catatan wawancara</button>
+    @if(auth()->user()->isStaff())<button class="button primary" type="submit">Simpan catatan wawancara</button>@endif
 </form>
 @endsection
