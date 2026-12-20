@@ -18,6 +18,7 @@ class AttendanceController extends Controller
         $data = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'sort' => ['nullable', 'in:newest,oldest'],
         ]);
 
         $search = trim($data['q'] ?? '');
@@ -43,7 +44,8 @@ class AttendanceController extends Controller
         $attendances = Attendance::query()
             ->with(['member.latestMembership', 'user'])
             ->whereDate('attended_on', $date->toDateString())
-            ->orderByDesc('checked_in_at')
+            ->when($search !== '', fn ($query) => $query->whereHas('member', fn ($members) => $members->where(fn ($match) => $match->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))))
+            ->orderBy('checked_in_at', ($data['sort'] ?? '') === 'oldest' ? 'asc' : 'desc')
             ->paginate(20)
             ->withQueryString();
 
@@ -59,6 +61,9 @@ class AttendanceController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->user()->isMember()) {
+            $request->merge(['member_id' => Member::where('user_id', $request->user()->id)->firstOrFail()->id]);
+        }
         $data = $request->validate([
             'member_id' => ['required', 'integer', 'exists:members,id'],
         ]);
@@ -92,7 +97,7 @@ class AttendanceController extends Controller
             ])->setRelation('member', $member);
         });
 
-        return to_route('attendances.index')
+        return to_route($request->user()->isMember() ? 'dashboard' : 'attendances.index')
             ->with('success', "Check-in {$attendance->member->name} pukul {$attendance->checked_in_at->format('H:i')} tercatat.");
     }
 
