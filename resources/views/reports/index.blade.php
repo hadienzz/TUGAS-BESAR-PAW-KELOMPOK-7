@@ -5,6 +5,9 @@
 <form class="panel filters" method="get" action="{{ route('reports.index') }}">
     <label>Dari tanggal <input type="date" name="from" value="{{ $range['from'] }}" required></label>
     <label>Sampai tanggal <input type="date" name="to" value="{{ $range['to'] }}" required></label>
+    <label>Cari transaksi<input name="q" type="search" value="{{ request('q') }}" placeholder="Member atau paket"></label>
+    <label>Metode<select name="method"><option value="">Semua metode</option>@foreach(\App\Models\Payment::METHODS as $value=>$label)<option value="{{ $value }}" @selected(request('method') === $value)>{{ $label }}</option>@endforeach</select></label>
+    <label>Urutkan<select name="sort">@foreach(['newest'=>'Terbaru','oldest'=>'Terlama','amount_asc'=>'Nominal terendah','amount_desc'=>'Nominal tertinggi'] as $value=>$label)<option value="{{ $value }}" @selected(request('sort') === $value)>{{ $label }}</option>@endforeach</select></label>
     <button class="button primary" type="submit">Tampilkan laporan</button>
     <a href="{{ route('reports.index') }}">Bulan ini</a>
 </form>
