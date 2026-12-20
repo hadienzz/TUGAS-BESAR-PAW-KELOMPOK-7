@@ -28,6 +28,10 @@ Untuk mencoba dengan data contoh pada database lokal yang kosong, jalankan `php 
 
 Untuk database usaha, buat akun pengelola dengan `php artisan gym:admin pengelola@contoh.id --name="Pengelola Gym"`. Masukkan kata sandi ketika diminta. Jika perlu database SQLite terpisah, buat file baru dan atur `DB_DATABASE` dengan path absolut ke file tersebut sebelum migrasi.
 
+Untuk memperbarui checkout yang sudah ada, simpan perubahan lokal terlebih dahulu, lalu jalankan git pull --ff-only origin main, composer install dan php artisan migrate. Akun lama mempertahankan akses Owner.
+
+Untuk menguji kedua role pada lingkungan lokal, jalankan php artisan db:seed setelah migrasi. Akun contoh owner@metamorgana.test dan staf@metamorgana.test memakai kata sandi password.
+
 ## Cakupan wawancara
 
 | Pertanyaan | Bagian aplikasi |

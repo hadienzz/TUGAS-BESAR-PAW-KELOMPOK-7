@@ -25,7 +25,7 @@ Artisan::command('gym:admin {email} {--name=Pengelola Gym}', function (): int {
         return 1;
     }
 
-    User::create($data->validated());
+    User::create($data->validated() + ['role' => 'owner']);
     $this->info('Akun pengelola dibuat.');
 
     return 0;

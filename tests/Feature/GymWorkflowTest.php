@@ -15,10 +15,25 @@ class GymWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_staff_can_manage_members_but_cannot_open_owner_pages(): void
+    {
+        $staff = User::factory()->create(['role' => 'staf']);
+
+        $this->actingAs($staff)->get('/')->assertOk()->assertDontSee('Lihat laporan');
+        $this->get('/member')->assertOk();
+        $this->get('/makanan')->assertOk();
+        $this->get('/kehadiran')->assertOk();
+        $this->get('/profil')->assertForbidden();
+        $this->get('/paket')->assertForbidden();
+        $this->get('/laporan')->assertForbidden();
+        $this->get('/laporan/export')->assertForbidden();
+        $this->get('/wawancara')->assertForbidden();
+    }
+
     public function test_gym_operator_can_manage_memberships_and_report_received_payments(): void
     {
         $this->travelTo(now()->setDate(2026, 11, 12)->setTime(10, 0));
-        $operator = User::factory()->create(['password' => 'SandiOperator1!']);
+        $operator = User::factory()->create(['password' => 'SandiOperator1!', 'role' => 'owner']);
         $this->get('/laporan')->assertRedirect('/masuk');
         $this->post('/masuk', ['email' => $operator->email, 'password' => 'salah'])
             ->assertSessionHasErrors('email');
@@ -31,6 +46,7 @@ class GymWorkflowTest extends TestCase
             'owner' => 'Ayu',
             'opened_on' => '2024-01-02',
             'staff_count' => 3,
+            'operational_hours' => 'Senin · 06:00 - 22:00',
             'services' => 'Kelas angkat beban',
         ])->assertRedirect('/profil');
         $this->put('/wawancara', ['answers' => [6 => 'Daftar di meja depan.', 14 => 'Laporan bulanan.']])
@@ -102,7 +118,7 @@ class GymWorkflowTest extends TestCase
     public function test_member_status_badges_match_dashboard_expiry_window_and_active_filter(): void
     {
         $this->travelTo(now()->setDate(2026, 12, 16)->startOfDay());
-        $operator = User::factory()->create();
+        $operator = User::factory()->create(['role' => 'owner']);
         $package = Package::create([
             'name' => 'Paket Uji Status',
             'duration_days' => 30,
@@ -182,7 +198,7 @@ class GymWorkflowTest extends TestCase
     public function test_income_report_csv_has_excel_metadata_formatted_rows_and_filtered_summary(): void
     {
         $this->travelTo(now()->setDate(2026, 12, 16)->startOfDay());
-        $operator = User::factory()->create();
+        $operator = User::factory()->create(['role' => 'owner']);
         $package = Package::create([
             'name' => 'Paket Export',
             'duration_days' => 30,

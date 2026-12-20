@@ -13,8 +13,8 @@ return new class extends Migration
             $table->enum('role', ['owner', 'staf'])->default('staf')->after('password');
         });
 
-        // akun demo yang sudah ada dijadikan Owner
-        DB::table('users')->where('email', 'demo@ruanggym.test')->update(['role' => 'owner']);
+        // Akun lama sebelumnya memiliki akses pengelola.
+        DB::table('users')->update(['role' => 'owner']);
     }
 
     public function down(): void

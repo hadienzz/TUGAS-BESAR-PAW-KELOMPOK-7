@@ -16,7 +16,7 @@
 </div>
 <div class="dashboard-grid">
     <section class="panel">
-        <div class="section-head"><h2>Pembayaran terakhir</h2><a href="{{ route('reports.index') }}">Lihat laporan</a></div>
+        <div class="section-head"><h2>Pembayaran terakhir</h2>@if (auth()->user()->isOwner())<a href="{{ route('reports.index') }}">Lihat laporan</a>@endif</div>
         <div class="table-wrap">
             <table>
                 <thead><tr><th scope="col">Transaksi</th><th scope="col">Member</th><th scope="col" class="numeric">Nominal</th></tr></thead>

@@ -53,7 +53,7 @@
     <section class="panel">
         <h2>Catat pembayaran</h2>
         @if ($packages->isEmpty())
-            <p class="empty">Tambahkan atau aktifkan <a href="{{ route('packages.index') }}">paket membership</a> untuk mencatat pembayaran.</p>
+            <p class="empty">@if (auth()->user()->isOwner()) Tambahkan atau aktifkan <a href="{{ route('packages.index') }}">paket membership</a> untuk mencatat pembayaran. @else Hubungi Owner untuk menyediakan paket membership. @endif</p>
         @else
             <p>Catat setelah pembayaran diterima. Jika membership masih aktif, periode baru dimulai sehari setelah periode terakhir.</p>
             <form class="form-stack" method="post" action="{{ route('payments.store', $member) }}">
