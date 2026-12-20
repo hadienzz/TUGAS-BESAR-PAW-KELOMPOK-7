@@ -9,31 +9,33 @@
         <p>{{ $members->total() }} {{ $search !== '' ? 'hasil pencarian' : 'member terdaftar' }}</p>
     </div>
 
+    @if(auth()->user()->isStaff())
     <a class="button primary" href="{{ route('members.create') }}">
         + Daftarkan member
     </a>
+    @endif
 </header>
 
 <div class="member-status-grid">
-    <a href="{{ route('members.index', ['q' => $search, 'status' => 'all']) }}"
+    <a href="{{ route('members.index', ['q' => $search, 'sort' => request('sort'), 'status' => 'all']) }}"
        class="member-status-card {{ $status === 'all' ? 'selected' : '' }}">
         <span>Semua Member</span>
         <strong>{{ $counts['all'] }}</strong>
     </a>
 
-    <a href="{{ route('members.index', ['q' => $search, 'status' => 'active']) }}"
+    <a href="{{ route('members.index', ['q' => $search, 'sort' => request('sort'), 'status' => 'active']) }}"
        class="member-status-card {{ $status === 'active' ? 'selected' : '' }}">
         <span>Member Aktif</span>
         <strong>{{ $counts['active'] }}</strong>
     </a>
 
-    <a href="{{ route('members.index', ['q' => $search, 'status' => 'expired']) }}"
+    <a href="{{ route('members.index', ['q' => $search, 'sort' => request('sort'), 'status' => 'expired']) }}"
        class="member-status-card {{ $status === 'expired' ? 'selected' : '' }}">
         <span>Membership Berakhir</span>
         <strong>{{ $counts['expired'] }}</strong>
     </a>
 
-    <a href="{{ route('members.index', ['q' => $search, 'status' => 'unsubscribed']) }}"
+    <a href="{{ route('members.index', ['q' => $search, 'sort' => request('sort'), 'status' => 'unsubscribed']) }}"
        class="member-status-card {{ $status === 'unsubscribed' ? 'selected' : '' }}">
         <span>Belum Berlangganan</span>
         <strong>{{ $counts['unsubscribed'] }}</strong>
@@ -63,9 +65,10 @@
             </select>
         </label>
 
+        <label>Urutkan <select name="sort">@foreach (['newest'=>'Terbaru','oldest'=>'Terlama','name_asc'=>'Nama A–Z','name_desc'=>'Nama Z–A'] as $value => $label)<option value="{{ $value }}" @selected(request('sort') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Terapkan</button>
 
-        @if ($search !== '' || $status !== 'all')
+        @if ($search !== '' || $status !== 'all' || request('sort'))
             <a href="{{ route('members.index') }}" class="button reset-filter-link">Reset</a>
         @endif
     </form>
@@ -131,11 +134,13 @@
                             <td>@include('members.status')</td>
                             <td>{{ $member->latestMembership?->ends_on?->translatedFormat('j M Y') ?? '—' }}</td>
                             <td>
+                                @if(auth()->user()->isStaff())
                                 <button type="button"
                                         class="delete-member-button"
                                         onclick="bukaModalHapus('{{ route('members.destroy', $member) }}', @js($member->name))">
                                     Hapus
                                 </button>
+                                @else <a href="{{ route('members.show', $member) }}">Lihat</a> @endif
                             </td>
                         </tr>
                     @endforeach
