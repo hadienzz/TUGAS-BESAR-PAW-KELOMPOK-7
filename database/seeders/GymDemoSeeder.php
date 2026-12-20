@@ -30,7 +30,7 @@ class GymDemoSeeder extends Seeder
                 'name' => 'Pengelola Demo',
                 'email' => 'demo@ruanggym.test',
                 'password' => 'RuangGymDemo!26',
-                'role' => 'owner',
+                'role' => 'staf',
             ]);
 
             GymProfile::current()->fill([

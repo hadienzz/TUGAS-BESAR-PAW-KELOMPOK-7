@@ -11,7 +11,7 @@
         </a>
         <h1>{{ $member->name }}</h1>
     </div>
-    <a class="button" href="{{ route('members.edit', $member) }}">Edit data</a>
+    @if(auth()->user()->isStaff())<a class="button" href="{{ route('members.edit', $member) }}">Edit data</a>@endif
 </header>
 <div class="dashboard-grid">
     <section class="panel">
@@ -50,10 +50,11 @@
             @endif
         </div>
     </section>
+    @if(auth()->user()->isStaff())
     <section class="panel">
         <h2>Catat pembayaran</h2>
         @if ($packages->isEmpty())
-            <p class="empty">@if (auth()->user()->isOwner()) Tambahkan atau aktifkan <a href="{{ route('packages.index') }}">paket membership</a> untuk mencatat pembayaran. @else Hubungi Owner untuk menyediakan paket membership. @endif</p>
+            <p class="empty">@if (auth()->user()->isOwner()) Tambahkan atau aktifkan <a href="{{ route('packages.index') }}">paket membership</a> untuk mencatat pembayaran. @else Tambahkan paket membership terlebih dahulu. @endif</p>
         @else
             <p>Catat setelah pembayaran diterima. Jika membership masih aktif, periode baru dimulai sehari setelah periode terakhir.</p>
             <form class="form-stack" method="post" action="{{ route('payments.store', $member) }}">
@@ -79,6 +80,7 @@
             </form>
         @endif
     </section>
+    @endif
 </div>
 <section class="panel section-gap">
     <div class="section-head"><h2>Riwayat pembayaran</h2></div>
