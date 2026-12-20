@@ -11,7 +11,7 @@ class Member extends Model
 {
     public const MEMBERSHIP_EXPIRY_WARNING_DAYS = 7;
 
-    protected $fillable = ['name', 'phone', 'email', 'joined_on'];
+    protected $fillable = ['name', 'phone', 'email', 'joined_on', 'user_id'];
 
     protected function casts(): array
     {
