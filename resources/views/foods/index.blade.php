@@ -23,9 +23,11 @@
                         <option value="{{ $cat }}" @selected(($selectedCategory ?? request('category')) === $cat)>{{ $cat }}</option>
                     @endforeach
                 </select>
+                <label>Urutkan <select name="sort">@foreach (['name'=>'Nama A–Z','price_asc'=>'Harga terendah','price_desc'=>'Harga tertinggi'] as $value => $label)<option value="{{ $value }}" @selected(request('sort') === $value)>{{ $label }}</option>@endforeach</select></label>
+                <label>Status <select name="status"><option value="all">Semua</option><option value="available" @selected(request('status')==='available')>Tersedia</option><option value="unavailable" @selected(request('status')==='unavailable')>Habis</option></select></label>
                 <div style="display:flex; gap:6px;">
                     <button class="button primary" type="submit">Cari</button>
-                    @if (!empty($search) || !empty($selectedCategory))
+                    @if (!empty($search) || !empty($selectedCategory) || request('sort') || request('status'))
                         <a class="button ghost" href="{{ route('foods.index') }}">Reset</a>
                     @endif
                 </div>
@@ -50,6 +52,7 @@
                             <td class="numeric">Rp{{ number_format($item->price, 0, ',', '.') }}</td>
                             <td><span @class(['badge', 'positive' => $item->is_available])>{{ $item->is_available ? 'Tersedia' : 'Habis' }}</span></td>
                             <td style="white-space:nowrap;">
+                                @if(auth()->user()->isStaff())
                                 <a class="button ghost" href="{{ route('foods.edit', $item) }}">Edit</a>
                                 <button
                                     type="button"
@@ -57,12 +60,13 @@
                                     data-action="{{ route('foods.destroy', $item) }}"
                                     data-name="{{ $item->name }}"
                                 >Hapus</button>
+                                @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="4" class="empty">
-                                @if (!empty($search) || !empty($selectedCategory))
+                                @if (!empty($search) || !empty($selectedCategory) || request('sort') || request('status'))
                                     Tidak ada menu yang cocok dengan pencarian.
                                 @else
                                     Belum ada menu. Tambahkan menu pertama.
@@ -75,6 +79,7 @@
         </div>
         @include('partials.pagination', ['items' => $foods])
     </section>
+    @if(auth()->user()->isStaff())
     <section class="panel">
         <h2>Tambah menu</h2>
         <form class="form-stack section-gap" method="post" action="{{ route('foods.store') }}">
@@ -82,6 +87,7 @@
             <button class="button primary" type="submit">Tambah menu</button>
         </form>
     </section>
+    @endif
 </div>
 
 <div id="deleteFoodModal" class="food-modal" hidden role="dialog" aria-modal="true" aria-labelledby="deleteFoodTitle">
