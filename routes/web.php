@@ -18,29 +18,37 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'destroy'])->name('logout');
+
+    // ===== Owner dan Staf =====
     Route::get('/', DashboardController::class)->name('dashboard');
-    Route::get('/profil', [GymProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profil', [GymProfileController::class, 'update'])->name('profile.update');
-    Route::get('/wawancara', [GymProfileController::class, 'interview'])->name('interview.edit');
-    Route::put('/wawancara', [GymProfileController::class, 'updateInterview'])->name('interview.update');
-    
+
     Route::resource('member', MemberController::class)->names('members');
-    Route::resource('paket', PackageController::class)
-        ->only(['index', 'store', 'edit', 'update', 'destroy'])
-        ->parameters(['paket' => 'package'])
-        ->names('packages');
+
     Route::resource('makanan', FoodController::class)
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['makanan' => 'food'])
         ->names('foods');
+
     Route::get('/kehadiran', [AttendanceController::class, 'index'])->name('attendances.index');
     Route::post('/kehadiran', [AttendanceController::class, 'store'])->name('attendances.store');
     Route::delete('/kehadiran/{attendance}', [AttendanceController::class, 'destroy'])->name('attendances.destroy');
+
     Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
     Route::get('/pembayaran/{payment}', [PaymentController::class, 'show'])->name('payments.show');
 
-    Route::get('/laporan', ReportController::class)->name('reports.index');
+    // ===== Khusus Owner =====
+    Route::middleware('role:owner')->group(function () {
+        Route::get('/profil', [GymProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profil', [GymProfileController::class, 'update'])->name('profile.update');
+        Route::get('/wawancara', [GymProfileController::class, 'interview'])->name('interview.edit');
+        Route::put('/wawancara', [GymProfileController::class, 'updateInterview'])->name('interview.update');
 
-    Route::get('/laporan/export', [ReportController::class, 'export'])
-        ->name('reports.export');
+        Route::resource('paket', PackageController::class)
+            ->only(['index', 'store', 'edit', 'update', 'destroy'])
+            ->parameters(['paket' => 'package'])
+            ->names('packages');
+
+        Route::get('/laporan', ReportController::class)->name('reports.index');
+        Route::get('/laporan/export', [ReportController::class, 'export'])->name('reports.export');
+    });
 });

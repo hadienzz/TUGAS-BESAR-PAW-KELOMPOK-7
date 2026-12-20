@@ -14,16 +14,18 @@
             <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark" aria-hidden="true"></span> Metamorgana Fitness</a>
             <nav aria-label="Menu utama">
                 @foreach ([
-                    ['dashboard', 'dashboard', 'Ringkasan'],
-                    ['members.index', 'members.*', 'Member'],
-                    ['attendances.index', 'attendances.*', 'Check-in kehadiran'],
-                    ['packages.index', 'packages.*', 'Paket membership'],
-                    ['foods.index', 'foods.*', 'Katalog makanan'],
-                    ['reports.index', 'reports.*', 'Laporan pendapatan'],
-                    ['profile.edit', 'profile.*', 'Profil gym'],
-                    ['interview.edit', 'interview.*', 'Catatan wawancara'],
-                ] as [$routeName, $pattern, $label])
-                    <a href="{{ route($routeName) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
+                    ['dashboard', 'dashboard', 'Ringkasan', false],
+                    ['members.index', 'members.*', 'Member', false],
+                    ['attendances.index', 'attendances.*', 'Check-in kehadiran', false],
+                    ['packages.index', 'packages.*', 'Paket membership', true],
+                    ['foods.index', 'foods.*', 'Katalog makanan', false],
+                    ['reports.index', 'reports.*', 'Laporan pendapatan', true],
+                    ['profile.edit', 'profile.*', 'Profil gym', true],
+                    ['interview.edit', 'interview.*', 'Catatan wawancara', true],
+                ] as [$routeName, $pattern, $label, $ownerOnly])
+                    @if(! $ownerOnly || auth()->user()->isOwner())
+                        <a href="{{ route($routeName) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
+                    @endif
                 @endforeach
             </nav>
             <div class="account">
