@@ -22,14 +22,21 @@ class GymProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        GymProfile::current()->fill($request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'owner' => ['required', 'string', 'max:120'],
             'opened_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'staff_count' => ['required', 'integer', 'between:0,10000'],
             'operational_hours' => ['nullable', 'string', 'max:120'],
             'services' => ['nullable', 'string', 'max:2000'],
-        ]))->save();
+        ]);
+
+        if (array_key_exists('operational_hours', $data)) {
+            $trimmed = trim((string) $data['operational_hours']);
+            $data['operational_hours'] = $trimmed !== '' ? $trimmed : null;
+        }
+
+        GymProfile::current()->fill($data)->save();
 
         return to_route('profile.edit')->with('success', 'Profil gym disimpan.');
     }
