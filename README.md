@@ -3,11 +3,11 @@
 Aplikasi Laravel MVC untuk pencatatan membership UMKM gym. Aplikasi memakai Blade, Eloquent, MySQL, dan zona waktu Asia/Jakarta. Membutuhkan PHP 8.2 atau lebih baru dengan `pdo_mysql`, serta Composer.
 
 # anggota kelompok
-1. Deden 
-2. kian
-3. hadin
-4. pramandhika
-5. izzah 
+1. Hadin Pramiadi
+2. Kiandra Narashreya Adji Prasdhian
+3. Deden Shaputra
+4. Pramandika Daffa Erlangga
+5. Izzah Nailil Hiyaroh
 
 ## Menjalankan aplikasi
 
@@ -24,7 +24,7 @@ php artisan serve
 
 Jika `.env` dan database sudah tersedia, jalankan `php artisan migrate` lalu `php artisan serve`. Buka [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-Untuk mencoba dengan data contoh pada database lokal yang kosong, jalankan `php artisan db:seed --class=GymDemoSeeder`. Masuk dengan **demo@ruanggym.test** dan **RuangGymDemo!26**. Profil dan transaksi pada database demo adalah data fiktif. Isian jawaban wawancara tetap kosong. Gunakan database terpisah untuk data usaha.
+Untuk mencoba dengan data contoh pada database lokal yang kosong, jalankan `php artisan db:seed --class=GymDemoSeeder`. Masuk dengan **demo@metamorgana.test** dan **MetamorganaDemo!26**. Profil dan transaksi pada database demo adalah data fiktif. Isian jawaban wawancara tetap kosong. Gunakan database terpisah untuk data usaha.
 
 Untuk database usaha, buat akun pengelola dengan `php artisan gym:admin pengelola@contoh.id --name="Pengelola Gym"`. Masukkan kata sandi ketika diminta. Untuk akun staf, gunakan opsi `--role=staf`. Atur DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD sesuai MySQL lokal.
 
