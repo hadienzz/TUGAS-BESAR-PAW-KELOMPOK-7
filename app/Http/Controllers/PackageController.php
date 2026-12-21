@@ -72,7 +72,7 @@ class PackageController extends Controller
 
         if ($hasPayments) {
             return to_route('packages.index')
-                ->with('error', 'Paket tidak dapat dihapus karena sudah memiliki riwayat pembayaran.');
+                ->with('error', 'Paket tidak dapat dihapus karena sudah dipakai di pembayaran atau pengajuan perpanjangan. Nonaktifkan paket saja.');
         }
 
         $package->delete();
