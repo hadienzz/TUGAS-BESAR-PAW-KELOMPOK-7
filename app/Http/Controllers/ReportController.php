@@ -86,42 +86,29 @@ class ReportController extends Controller
                 ->locale('id')
                 ->translatedFormat('j M Y');
 
-            fputcsv($handle, ['Laporan Pendapatan - Metamorgana Fitness'], ';');
-            fputcsv($handle, ["Periode: {$from} s/d {$to}"], ';');
-            fwrite($handle, "\n");
+            $writeRow = static function (array $cells) use ($handle): void {
+                fputcsv($handle, array_pad($cells, 7, ''), ',', '"', '', "\r\n");
+            };
 
-            fputcsv($handle, [
-                'ID Transaksi',
-                'Tanggal Pembayaran',
-                'Nama Member',
-                'Paket Membership',
-                'Jumlah Pembayaran',
-                'Metode Pembayaran',
-                'Petugas',
-            ], ';');
+            $writeRow(['Laporan Pendapatan - Metamorgana Fitness']);
+            $writeRow(["Periode: {$from} s/d {$to}"]);
+            $writeRow([]);
+            $writeRow(['Transaksi', 'Tanggal', 'Member', 'Paket', 'Metode', 'Petugas', 'Nominal (Rp)']);
 
-            // Isi data transaksi
-            foreach ($payments->cursor() as $payment) {
-                fputcsv($handle, [
-                    $payment->id,
+            foreach ($payments->lazy() as $payment) {
+                $writeRow([
+                    $payment->reference,
                     $payment->paid_on->locale('id')->translatedFormat('j M Y'),
                     $payment->member?->name ?? '-',
                     $payment->package_name,
-                    'Rp'.number_format($payment->amount, 0, ',', '.'),
                     Payment::METHODS[$payment->method] ?? $payment->method,
                     $payment->user?->name ?? '-',
-                ], ';');
+                    $payment->amount,
+                ]);
             }
 
-            fwrite($handle, "\n");
-            fputcsv($handle, [
-                'Total Pendapatan',
-                'Rp'.number_format((int) $summary->income, 0, ',', '.'),
-                '',
-                'Jumlah Transaksi',
-                number_format((int) $summary->transaction_count, 0, ',', '.'),
-            ], ';');
-
+            $writeRow([]);
+            $writeRow(['Total Pendapatan', $summary->transaction_count.' transaksi', '', '', '', '', $summary->income]);
             fclose($handle);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',

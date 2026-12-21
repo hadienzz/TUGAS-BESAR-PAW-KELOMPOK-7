@@ -214,7 +214,7 @@ class GymWorkflowTest extends TestCase
             'is_available' => true,
         ]);
         $member = Member::create([
-            'name' => 'Maya Export',
+            'name' => 'Maya, Export',
             'phone' => '08123456789',
             'joined_on' => today(),
         ]);
@@ -248,22 +248,22 @@ class GymWorkflowTest extends TestCase
 
         $csv = $response->streamedContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
-        $csv = substr($csv, 3);
+        $rows = array_map(
+            static fn (string $line) => str_getcsv($line, ',', '"', ''),
+            explode("\r\n", rtrim(substr($csv, 3), "\r\n"))
+        );
 
-        $this->assertStringContainsString(
-            "\"Laporan Pendapatan - Metamorgana Fitness\"\n\"Periode: 16 Des 2026 s/d 16 Des 2026\"\n\n",
-            $csv
-        );
-        $this->assertStringContainsString('"ID Transaksi";"Tanggal Pembayaran";"Nama Member";', $csv);
-        $this->assertStringContainsString(
-            Payment::whereDate('paid_on', '2026-12-16')->sole()->id . ';"16 Des 2026";"Maya Export";"Paket Export";Rp55.000;"Transfer bank";',
-            $csv
-        );
-        $this->assertStringContainsString(
-            "\n\"Total Pendapatan\";Rp55.000;;\"Jumlah Transaksi\";1\n",
-            $csv
-        );
-        $this->assertStringNotContainsString('15 Des 2026', $csv);
-        $this->assertStringNotContainsString('Rp10.000', $csv);
+        $this->assertCount(7, $rows);
+        foreach ($rows as $row) {
+            $this->assertCount(7, $row);
+        }
+        $this->assertSame('Laporan Pendapatan - Metamorgana Fitness', $rows[0][0]);
+        $this->assertSame('Periode: 16 Des 2026 s/d 16 Des 2026', $rows[1][0]);
+        $this->assertSame(['Transaksi', 'Tanggal', 'Member', 'Paket', 'Metode', 'Petugas', 'Nominal (Rp)'], $rows[3]);
+        $this->assertSame([
+            Payment::whereDate('paid_on', '2026-12-16')->sole()->reference,
+            '16 Des 2026', 'Maya, Export', 'Paket Export', 'Transfer bank', $operator->name, '55000',
+        ], $rows[4]);
+        $this->assertSame(['Total Pendapatan', '1 transaksi', '', '', '', '', '55000'], $rows[6]);
     }
 }
