@@ -34,7 +34,6 @@ Route::middleware('auth')->group(function () {
         Route::resource('member', MemberController::class)->except(['index', 'show'])->names('members');
         Route::resource('makanan', FoodController::class)->except(['index', 'show', 'create'])->parameters(['makanan' => 'food'])->names('foods');
         Route::resource('paket', PackageController::class)->except(['index', 'show', 'create'])->parameters(['paket' => 'package'])->names('packages');
-        Route::post('/kehadiran', [AttendanceController::class, 'store'])->name('attendances.store');
         Route::delete('/kehadiran/{attendance}', [AttendanceController::class, 'destroy'])->name('attendances.destroy');
         Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
         Route::post('/perpanjangan/{renewal}/konfirmasi', [RenewalController::class, 'confirm'])->name('renewals.confirm');

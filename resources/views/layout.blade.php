@@ -24,8 +24,6 @@
                     ['renewals.index', 'renewals.*', 'Perpanjangan', false],
                     ['foods.index', 'foods.*', 'Katalog makanan', false],
                     ['reports.index', 'reports.*', 'Laporan pendapatan', true],
-                    ['profile.edit', 'profile.*', 'Profil gym', false],
-                    ['interview.edit', 'interview.*', 'Catatan wawancara', false],
                 ] as [$routeName, $pattern, $label, $ownerOnly])
                     @if(! $ownerOnly || auth()->user()->isOwner())
                         <a href="{{ route($routeName) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>

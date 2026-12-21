@@ -5,7 +5,7 @@
     <div>
         <p class="eyebrow">{{ today()->translatedFormat('l, j F Y') }}</p>
         <h1>Check-in kehadiran</h1>
-        <p>Catat member yang datang ke gym. Hanya membership yang masih aktif yang bisa check-in.</p>
+        <p>Member melakukan check-in sendiri melalui menu Membership saya.</p>
     </div>
 </header>
 <div class="dashboard-grid">
@@ -26,7 +26,7 @@
                         <tr>
                             <th scope="col">Member</th>
                             <th scope="col">Membership</th>
-                            <th scope="col"><span class="visually-hidden">Aksi</span></th>
+                            <th scope="col">Hari ini</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -39,14 +39,8 @@
                                 <td>
                                     @if ($isCheckedIn)
                                         <span class="badge positive">Sudah check-in</span>
-                                    @elseif ($isActive && auth()->user()->isOwner())
-                                        <span class="badge positive">Belum check-in</span>
-                                    @elseif ($isActive && auth()->user()->isStaff())
-                                        <form method="post" action="{{ route('attendances.store') }}">
-                                            @csrf
-                                            <input type="hidden" name="member_id" value="{{ $member->id }}">
-                                            <button class="button primary" type="submit">Check-in</button>
-                                        </form>
+                                    @elseif ($isActive)
+                                        <span class="badge">Belum check-in</span>
                                     @else
                                         <span class="badge ended">Tidak bisa check-in</span>
                                     @endif
@@ -65,7 +59,7 @@
         <div class="stats report-stats">
             <div><span>Sudah check-in</span><strong>{{ number_format($todayCount, 0, ',', '.') }}</strong></div>
         </div>
-        <p>Check-in dihitung sekali per member setiap hari. Salah catat? Batalkan dari daftar di bawah selama masih di hari yang sama.</p>
+        <p>Setiap member aktif bisa check-in sekali sehari.</p>
     </section>
 </div>
 <section class="panel section-gap">
