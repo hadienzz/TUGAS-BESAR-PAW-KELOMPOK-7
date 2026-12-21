@@ -30,7 +30,7 @@ Untuk database usaha, buat akun pengelola dengan `php artisan gym:admin pengelol
 
 Untuk memperbarui checkout yang sudah ada, simpan perubahan lokal terlebih dahulu, lalu jalankan git pull --ff-only origin main, composer install dan php artisan migrate. Akun lama mempertahankan akses Owner.
 
-Untuk menguji role Owner dan Staff pada lingkungan lokal, jalankan php artisan db:seed setelah migrasi. Akun contoh owner@metamorgana.test dan staf@metamorgana.test memakai kata sandi password.
+Untuk menguji role Owner dan Staff pada lingkungan lokal, jalankan `php artisan db:seed` setelah migrasi. Akun contoh Owner adalah `owner@demo.com` dengan kata sandi `owner123`, sedangkan Staff adalah `staff@demo.com` dengan kata sandi `staff123`.
 
 ## Cakupan wawancara
 
@@ -60,6 +60,7 @@ Jalankan `php artisan test` untuk menguji alur membership dan laporan pada datab
 ## Hak akses
 
 - Owner melihat dashboard, data operasional dan laporan pendapatan.
-- Staff mendaftarkan pelanggan beserta akun member, mengelola paket, pembayaran, kehadiran dan konfirmasi perpanjangan.
+- Staf membuka Member → Daftarkan member, mengisi akun, memilih paket dan metode bayar, lalu mengonfirmasi pembayaran setelah uang diterima. Akun dan membership aktif bersamaan. Bukti pembayaran langsung tampil.
+- Hanya member yang dapat melakukan check-in, sekali sehari melalui Membership saya. Staf dapat memantau kehadiran dan membatalkan kesalahan pada hari yang sama.
 - Member masuk dengan email dan kata sandi dari staf, mengajukan perpanjangan serta check-in saat membership aktif.
 - Untuk pengujian, buat database MySQL terpisah metamorgana_gym_test sebelum menjalankan php artisan test.

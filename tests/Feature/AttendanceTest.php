@@ -14,7 +14,7 @@ class AttendanceTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_operator_checks_in_active_members_once_per_day(): void
+    public function test_only_active_members_can_check_themselves_in_once_per_day(): void
     {
         $this->travelTo(now()->setDate(2026, 12, 17)->setTime(9, 0));
 
@@ -35,15 +35,25 @@ class AttendanceTest extends TestCase
 
         $this->get('/kehadiran?q=Nadia')->assertOk()->assertSee('Nadia Putri')->assertSee('Check-in');
 
-        $this->post('/kehadiran', ['member_id' => $active->id])->assertRedirect('/kehadiran');
+        $this->post('/kehadiran', ['member_id' => $active->id])->assertStatus(405);
+        $this->post('/membership/check-in', ['member_id' => $active->id])->assertForbidden();
+        $this->assertDatabaseCount('attendances', 0);
+        $account = User::factory()->create(['role' => 'member']);
+        $active->update(['user_id' => $account->id]);
+        $this->actingAs($account)->post('/membership/check-in', ['member_id' => $expired->id])->assertRedirect('/');
         $this->assertDatabaseCount('attendances', 1);
         $attendance = Attendance::sole();
-        $this->assertSame($operator->id, $attendance->user_id);
+        $this->assertSame($account->id, $attendance->user_id);
+        $this->assertSame($active->id, $attendance->member_id);
         $this->assertSame('2026-12-17', $attendance->attended_on->toDateString());
 
-        $this->post('/kehadiran', ['member_id' => $active->id])->assertSessionHasErrors('member_id');
-        $this->post('/kehadiran', ['member_id' => $expired->id])->assertSessionHasErrors('member_id');
-        $this->post('/kehadiran', ['member_id' => $unpaid->id])->assertSessionHasErrors('member_id');
+        $this->post('/membership/check-in')->assertSessionHasErrors('member_id');
+        foreach ([$expired, $unpaid] as $inactive) {
+            $inactiveAccount = User::factory()->create(['role' => 'member']);
+            $inactive->update(['user_id' => $inactiveAccount->id]);
+            $this->actingAs($inactiveAccount)->post('/membership/check-in')->assertSessionHasErrors('member_id');
+        }
+        $this->actingAs($operator);
         $this->assertDatabaseCount('attendances', 1);
 
         $this->get('/kehadiran?q=Nadia')->assertOk()->assertSee('Sudah check-in');
@@ -53,7 +63,7 @@ class AttendanceTest extends TestCase
         $this->delete("/kehadiran/{$attendance->id}")->assertRedirect('/kehadiran');
         $this->assertDatabaseCount('attendances', 0);
 
-        $this->post('/kehadiran', ['member_id' => $active->id])->assertRedirect('/kehadiran');
+        $this->actingAs($account)->post('/membership/check-in')->assertRedirect('/');
         $this->assertDatabaseCount('attendances', 1);
     }
 

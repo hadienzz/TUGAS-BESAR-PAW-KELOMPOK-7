@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Member;
 use App\Models\Package;
+use App\Models\Payment;
 use App\Models\User;
+use App\Services\RecordPayment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,19 +91,31 @@ class MemberController extends Controller
 
     public function create(): View
     {
-        return view('members.form', ['member' => new Member]);
+        return view('members.form', [
+            'member' => new Member,
+            'packages' => Package::where('is_available', true)->orderBy('duration_days')->get(),
+        ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, RecordPayment $recorder): RedirectResponse
     {
         $data = $this->validateMember($request);
-        $member = DB::transaction(function () use ($data) {
+        $staffId = $request->user()->id;
+        $payment = DB::transaction(function () use ($data, $recorder, $staffId) {
             $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => 'member']);
-            return Member::create(['name' => $data['name'], 'phone' => $data['phone'], 'email' => $data['email'], 'joined_on' => today(), 'user_id' => $user->id]);
+            $member = Member::create([
+                'name' => $data['name'],
+                'phone' => $data['phone'],
+                'email' => $data['email'],
+                'joined_on' => today(),
+                'user_id' => $user->id,
+            ]);
+
+            return $recorder->record($member, (int) $data['package_id'], $data['method'], (string) Str::uuid(), $staffId);
         });
 
-        return to_route('members.show', $member)
-            ->with('success', 'Member terdaftar. Pembayaran dapat dicatat dari halaman ini.');
+        return to_route('payments.show', $payment)
+            ->with('success', 'Membership aktif. Member sudah bisa masuk dan check-in sendiri.');
     }
 
     public function show(Member $member): View
@@ -160,11 +174,21 @@ class MemberController extends Controller
 
     private function validateMember(Request $request, ?Member $member = null): array
     {
-        return $request->validate([
+        $registrationRules = $member ? [] : [
+            'package_id' => ['required', 'integer', 'min:1'],
+            'method' => ['required', Rule::in(array_keys(Payment::METHODS))],
+            'paid' => ['accepted'],
+        ];
+
+        return $request->validate($registrationRules + [
             'name' => ['required', 'string', 'min:3', 'max:120'],
             'phone' => ['required', 'string', 'max:25', 'regex:/^\+?[0-9][0-9 ()-]{6,24}$/D', Rule::unique('members', 'phone')->ignore($member?->id)],
             'email' => [(!$member || $member->user_id || $request->filled('password')) ? 'required' : 'nullable', 'email', 'max:255', Rule::unique('users')->ignore($member?->user_id)],
             'password' => [$member ? 'nullable' : 'required', 'string', 'min:8', 'max:72'],
+        ], [
+            'paid.accepted' => 'Konfirmasi bahwa pembayaran sudah diterima.',
+            'package_id.required' => 'Pilih paket membership.',
+            'method.required' => 'Pilih metode pembayaran.',
         ]);
     }
 }

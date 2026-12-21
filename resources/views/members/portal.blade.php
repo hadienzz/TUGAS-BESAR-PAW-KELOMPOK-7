@@ -1,10 +1,17 @@
 @extends('layout')
 @section('title', 'Membership saya')
 @section('content')
-<header class="page-head"><div><h1>Halo, {{ $member->name }}</h1><p>Kelola membership dan kehadiran Anda.</p></div></header>
+<header class="member-hero">
+    <div>
+        <p class="eyebrow">Portal anggota</p>
+        <h1>Halo, {{ $member->name }}</h1>
+        <p>Semua informasi gym Anda, ada di satu tempat.</p>
+    </div>
+    <div class="member-hero-mark" aria-hidden="true">MF</div>
+</header>
 <div class="dashboard-grid">
     <section class="panel">
-        <div class="section-head"><h2>Membership saya</h2>@include('members.status')</div>
+        <div class="section-head"><div><p class="eyebrow">Status saat ini</p><h2>Membership saya</h2></div>@include('members.status')</div>
         <dl class="details">
             <div><dt>Aktif sampai</dt><dd>{{ $member->latestMembership?->ends_on->translatedFormat('j F Y') ?? 'Belum berlangganan' }}</dd></div>
             <div><dt>Check-in hari ini</dt><dd>{{ $checkedIn ? 'Sudah check-in' : 'Belum check-in' }}</dd></div>

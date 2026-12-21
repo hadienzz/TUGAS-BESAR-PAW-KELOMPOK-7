@@ -23,7 +23,7 @@ class GymWorkflowTest extends TestCase
         $this->get('/member')->assertOk();
         $this->get('/makanan')->assertOk();
         $this->get('/kehadiran')->assertOk();
-        $this->get('/profil')->assertOk();
+        $this->get('/profil')->assertOk()->assertSee('Nama gym');
         $this->get('/paket')->assertOk();
         $this->get('/laporan')->assertForbidden();
         $this->get('/laporan/export')->assertForbidden();
@@ -48,7 +48,9 @@ class GymWorkflowTest extends TestCase
             'staff_count' => 3,
             'operational_hours' => 'Senin · 06:00 - 22:00',
             'services' => 'Kelas angkat beban',
-        ])->assertRedirect('/profil');
+        ])->assertSessionHasNoErrors()->assertRedirect('/profil');
+        $this->assertSame('Gym Uji', GymProfile::current()->name);
+        $this->assertSame('Ayu', GymProfile::current()->owner);
         $this->put('/wawancara', ['answers' => [6 => 'Daftar di meja depan.', 14 => 'Laporan bulanan.']])
             ->assertRedirect('/wawancara');
         $this->assertSame('Laporan bulanan.', GymProfile::current()->interview_answers[14]);
@@ -61,17 +63,18 @@ class GymWorkflowTest extends TestCase
 
         $this->get('/member/create')->assertOk();
         $this->post('/member', ['name' => 'Ari', 'phone' => 'huruf'])->assertSessionHasErrors('phone');
-        $this->post('/member', ['name' => 'Ari', 'phone' => '081234567891', 'email' => 'ari@example.test', 'password' => 'Member123!'])->assertRedirect();
+        $this->post('/member', [
+            'name' => 'Ari', 'phone' => '081234567891', 'email' => 'ari@example.test', 'password' => 'Member123!',
+            'package_id' => $package->id, 'method' => 'qris', 'paid' => '1', 'amount' => 1,
+        ])->assertRedirect('/pembayaran/'.Payment::sole()->id);
         $member = Member::sole();
         $this->get('/profil')->assertOk()->assertSee('1 member')->assertSee('Harian');
-        $this->get('/member?q=Ari')->assertOk()->assertSee('Belum berlangganan');
+        $this->get('/member?q=Ari')->assertOk()->assertSee('Segera Berakhir');
         $this->get("/member/{$member->id}")->assertOk()->assertSee('Catat pembayaran');
         $this->get("/member/{$member->id}/edit")->assertOk();
         $this->put("/member/{$member->id}", ['name' => 'Ari Uji', 'phone' => '081234567891', 'email' => 'ari@example.test'])->assertRedirect();
 
         $paymentData = ['package_id' => $package->id, 'method' => 'qris', 'request_id' => (string) Str::uuid()];
-        $this->post("/member/{$member->id}/pembayaran", $paymentData + ['amount' => 1])->assertRedirect();
-        $this->post("/member/{$member->id}/pembayaran", $paymentData)->assertRedirect();
         $this->assertDatabaseCount('payments', 1);
         $first = Payment::sole();
         $this->assertSame(25000, $first->amount);
@@ -84,15 +87,16 @@ class GymWorkflowTest extends TestCase
             ->assertSee('Aktif dari')
             ->assertSee('12 November 2026')
             ->assertSee('Sampai');
-        $this->get('/')->assertOk()->assertSee('Ari Uji')->assertSee('Rp25.000');
+        $this->get('/')->assertOk()->assertSee('Ari Uji')->assertSee('Rp25.000')->assertDontSee('Profil gym');
         $this->get("/pembayaran/{$first->id}")->assertOk()->assertSee($first->reference)->assertSee('Rp25.000');
 
         $this->get("/paket/{$package->id}/edit")->assertOk();
         $this->put("/paket/{$package->id}", ['name' => 'Harian Baru', 'duration_days' => 2, 'price' => 30000, 'is_available' => 1])
             ->assertRedirect('/paket');
-        $paymentData['request_id'] = (string) Str::uuid();
         $paymentData['method'] = 'tunai';
+        $this->post("/member/{$member->id}/pembayaran", $paymentData + ['amount' => 1])->assertRedirect();
         $this->post("/member/{$member->id}/pembayaran", $paymentData)->assertRedirect();
+        $this->assertDatabaseCount('payments', 2);
         $renewal = Payment::latest('id')->firstOrFail();
         $this->assertSame('2026-11-13', $renewal->starts_on->toDateString());
         $this->assertSame('2026-11-14', $renewal->ends_on->toDateString());
@@ -100,6 +104,7 @@ class GymWorkflowTest extends TestCase
 
         $owner = User::factory()->create(['role' => 'owner']);
         $this->actingAs($owner);
+        $this->get('/')->assertOk()->assertDontSee('Profil gym');
         $this->get('/laporan?from=2026-11-12&to=2026-11-12')
             ->assertOk()->assertSee('Rp55.000')->assertSee('Rp25.000')->assertSee('Rp30.000');
         $this->get('/laporan?from=2026-11-13&to=2026-11-13')

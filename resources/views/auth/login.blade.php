@@ -8,11 +8,16 @@
 <div class="login-form">
     <form method="post" action="{{ route('login.store') }}" class="form-stack">
         @csrf
-        <h1>Masuk</h1>
+        <div class="login-heading">
+            <p class="eyebrow">Portal anggota</p>
+            <h1>Masuk</h1>
+            <p>Gunakan akun Anda untuk melihat status membership, pembayaran, dan riwayat check-in.</p>
+        </div>
         @include('partials.messages')
         <label>Email <input name="email" type="email" value="{{ old('email') }}" placeholder="nama@contoh.id" autocomplete="username" required></label>
         <label>Kata sandi <input name="password" type="password" autocomplete="current-password" required></label>
         <button class="button primary" type="submit">Masuk</button>
     </form>
+    <p class="login-note">Belum punya akun? Minta staf gym mendaftarkan akun member Anda.</p>
 </div>
 @endsection
