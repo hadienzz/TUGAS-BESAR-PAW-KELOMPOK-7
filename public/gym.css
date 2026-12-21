@@ -41,6 +41,7 @@ button { cursor: pointer; }
 .sidebar nav a:hover { background: #364436; }
 .sidebar nav a[aria-current] { background: var(--accent); color: var(--ink); font-weight: 700; }
 .account { margin-top: auto; padding: .85rem .5rem 0; border-top: 1px solid #566351; overflow-wrap: anywhere; }
+.account small { display: block; opacity: .75; font-size: .8rem; }
 .account button { border: 0; background: transparent; color: #d9e8ca; padding: .3rem 0; text-decoration: underline; text-underline-offset: .2em; }
 .workspace { width: min(100%, 94rem); padding: clamp(1.2rem, 4vw, 3.5rem); }
 .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
