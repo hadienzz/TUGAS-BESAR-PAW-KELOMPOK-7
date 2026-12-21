@@ -18,7 +18,7 @@ class GymDemoSeeder extends Seeder
         }
 
         DB::transaction(function () {
-            if (User::where('email', 'demo@ruanggym.test')->exists()) {
+            if (User::where('email', 'demo@metamorgana.test')->exists()) {
                 return;
             }
 
@@ -28,8 +28,8 @@ class GymDemoSeeder extends Seeder
 
             $operator = User::create([
                 'name' => 'Pengelola Demo',
-                'email' => 'demo@ruanggym.test',
-                'password' => 'RuangGymDemo!26',
+                'email' => 'demo@metamorgana.test',
+                'password' => 'MetamorganaDemo!26',
                 'role' => 'staf',
             ]);
 
