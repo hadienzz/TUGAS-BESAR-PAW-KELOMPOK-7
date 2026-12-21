@@ -61,15 +61,8 @@ class AttendanceController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        if ($request->user()->isMember()) {
-            $request->merge(['member_id' => Member::where('user_id', $request->user()->id)->firstOrFail()->id]);
-        }
-        $data = $request->validate([
-            'member_id' => ['required', 'integer', 'exists:members,id'],
-        ]);
-
-        $attendance = DB::transaction(function () use ($data, $request) {
-            $member = Member::query()->lockForUpdate()->findOrFail($data['member_id']);
+        $attendance = DB::transaction(function () use ($request) {
+            $member = Member::where('user_id', $request->user()->id)->lockForUpdate()->firstOrFail();
             $today = today();
 
             $alreadyCheckedIn = Attendance::query()
@@ -97,7 +90,7 @@ class AttendanceController extends Controller
             ])->setRelation('member', $member);
         });
 
-        return to_route($request->user()->isMember() ? 'dashboard' : 'attendances.index')
+        return to_route('dashboard')
             ->with('success', "Check-in {$attendance->member->name} pukul {$attendance->checked_in_at->format('H:i')} tercatat.");
     }
 

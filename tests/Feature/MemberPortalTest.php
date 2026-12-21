@@ -18,33 +18,45 @@ class MemberPortalTest extends TestCase
         $staff = User::factory()->create(['role' => 'staf']);
         $owner = User::factory()->create(['role' => 'owner']);
         $package = Package::create(['name' => 'Bulanan', 'duration_days' => 30, 'price' => 100000]);
-        $this->actingAs($staff)->post('/member', [
+        $this->actingAs($staff)->get('/member/create')->assertOk()->assertSee('Bulanan')->assertSee('Rp100.000');
+        $registration = [
             'name' => 'Member Uji', 'phone' => '081234567890', 'email' => 'member@example.test',
-            'password' => 'Member123!',
-        ])->assertRedirect();
+            'password' => 'Member123!', 'package_id' => $package->id, 'method' => 'tunai',
+        ];
+        $this->post('/member', $registration)->assertSessionHasErrors('paid');
+        $registration['paid'] = '1';
+        $package->update(['is_available' => false]);
+        $this->post('/member', $registration)->assertSessionHasErrors('package_id');
+        $this->assertDatabaseMissing('users', ['email' => $registration['email']]);
+        $this->assertDatabaseCount('members', 0);
+        $package->update(['is_available' => true]);
+        $this->post('/member', $registration)->assertSessionHasNoErrors()->assertRedirect();
         $member = Member::sole();
         $account = User::findOrFail($member->user_id);
         $this->assertSame('member', $account->role);
         $this->actingAs($owner)->get('/member')->assertOk()->assertDontSee('Daftarkan member');
         $this->post('/member', [])->assertForbidden();
-        $this->post('/kehadiran', ['member_id' => $member->id])->assertForbidden();
+        $this->post('/membership/check-in')->assertForbidden();
         $this->post('/paket', [])->assertForbidden();
         $this->post('/makanan', [])->assertForbidden();
         $this->put('/profil', [])->assertForbidden();
         $this->delete("/member/{$member->id}")->assertForbidden();
-        $this->actingAs($account)->get('/')->assertOk()->assertSee('Perpanjang membership');
+        $this->post('/keluar')->assertRedirect('/masuk');
+        $this->post('/masuk', ['email' => $registration['email'], 'password' => $registration['password']])->assertRedirect('/');
+        $this->assertAuthenticatedAs($account);
+        $this->get('/')->assertOk()->assertSee('Perpanjang membership')->assertSee('Check-in sekarang');
         $this->get('/member')->assertForbidden();
         $this->get('/laporan')->assertForbidden();
-        $this->post('/membership/check-in')->assertSessionHasErrors('member_id');
+        $this->post('/membership/check-in')->assertRedirect('/');
         $this->post('/membership/perpanjangan', ['package_id' => $package->id, 'method' => 'tunai'])->assertRedirect('/');
-        $this->assertDatabaseCount('payments', 0);
+        $this->assertDatabaseCount('payments', 1);
         $renewal = Renewal::sole();
         $this->actingAs($owner)->get('/perpanjangan?status=pending&q=Member&sort=oldest')->assertOk()->assertSee('Member Uji');
         $this->post("/perpanjangan/{$renewal->id}/konfirmasi")->assertForbidden();
         $this->actingAs($staff)->post("/perpanjangan/{$renewal->id}/konfirmasi")->assertRedirect('/perpanjangan');
         $this->post("/perpanjangan/{$renewal->id}/konfirmasi")->assertRedirect('/perpanjangan');
-        $this->assertDatabaseCount('payments', 1);
-        $this->actingAs($account)->post('/membership/check-in')->assertRedirect('/');
+        $this->assertDatabaseCount('payments', 2);
+        $this->actingAs($account);
         $this->post('/membership/check-in')->assertSessionHasErrors('member_id');
         $this->assertDatabaseCount('attendances', 1);
         $otherAccount = User::factory()->create(['role' => 'member']);
