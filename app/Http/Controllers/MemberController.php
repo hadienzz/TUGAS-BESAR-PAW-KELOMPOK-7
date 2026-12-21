@@ -181,8 +181,8 @@ class MemberController extends Controller
         ];
 
         return $request->validate($registrationRules + [
-            'name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:25', 'regex:/^\+?[0-9][0-9 ()-]{6,24}$/D'],
+            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'phone' => ['required', 'string', 'max:25', 'regex:/^\+?[0-9][0-9 ()-]{6,24}$/D', Rule::unique('members', 'phone')->ignore($member?->id)],
             'email' => [(!$member || $member->user_id || $request->filled('password')) ? 'required' : 'nullable', 'email', 'max:255', Rule::unique('users')->ignore($member?->user_id)],
             'password' => [$member ? 'nullable' : 'required', 'string', 'min:8', 'max:72'],
         ], [

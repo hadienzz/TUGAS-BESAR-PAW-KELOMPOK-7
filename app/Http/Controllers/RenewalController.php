@@ -52,6 +52,9 @@ class RenewalController extends Controller
 
     public function confirm(Request $request, Renewal $renewal, RecordPayment $recorder): RedirectResponse
     {
+        if ($renewal->payment_id !== null) {
+            return to_route('renewals.index')->with('error', 'Pengajuan ini sudah dikonfirmasi sebelumnya.');
+        }
         DB::transaction(function () use ($request, $renewal, $recorder) {
             Member::whereKey($renewal->member_id)->lockForUpdate()->firstOrFail();
             $renewal = Renewal::lockForUpdate()->findOrFail($renewal->id);
