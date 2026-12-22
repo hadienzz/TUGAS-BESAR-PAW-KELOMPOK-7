@@ -3,6 +3,7 @@
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FoodController;
 use App\Http\Controllers\GymProfileController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\PackageController;
@@ -24,12 +25,14 @@ Route::middleware('auth')->group(function () {
         Route::resource('member', MemberController::class)->only(['index'])->names('members');
         Route::get('/kehadiran', [AttendanceController::class, 'index'])->name('attendances.index');
         Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
+        Route::get('/makanan', [FoodController::class, 'index'])->name('foods.index');
         Route::get('/perpanjangan', [RenewalController::class, 'index'])->name('renewals.index');
         Route::get('/profil', [GymProfileController::class, 'edit'])->name('profile.edit');
         Route::get('/wawancara', [GymProfileController::class, 'interview'])->name('interview.edit');
     });
     Route::middleware('role:staf')->group(function () {
         Route::resource('member', MemberController::class)->except(['index', 'show'])->names('members');
+        Route::resource('makanan', FoodController::class)->except(['index', 'show', 'create'])->parameters(['makanan' => 'food'])->names('foods');
         Route::resource('paket', PackageController::class)->except(['index', 'show', 'create'])->parameters(['paket' => 'package'])->names('packages');
         Route::delete('/kehadiran/{attendance}', [AttendanceController::class, 'destroy'])->name('attendances.destroy');
         Route::post('/member/{member}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
