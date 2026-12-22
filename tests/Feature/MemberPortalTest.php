@@ -38,6 +38,7 @@ class MemberPortalTest extends TestCase
         $this->post('/member', [])->assertForbidden();
         $this->post('/membership/check-in')->assertForbidden();
         $this->post('/paket', [])->assertForbidden();
+        $this->post('/makanan', [])->assertForbidden();
         $this->put('/profil', [])->assertForbidden();
         $this->delete("/member/{$member->id}")->assertForbidden();
         $this->post('/keluar')->assertRedirect('/masuk');

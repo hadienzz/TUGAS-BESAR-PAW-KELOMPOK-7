@@ -21,6 +21,7 @@ class GymWorkflowTest extends TestCase
 
         $this->actingAs($staff)->get('/')->assertOk()->assertDontSee('Lihat laporan');
         $this->get('/member')->assertOk();
+        $this->get('/makanan')->assertOk();
         $this->get('/kehadiran')->assertOk();
         $this->get('/profil')->assertOk()->assertSee('Nama gym');
         $this->get('/paket')->assertOk();
