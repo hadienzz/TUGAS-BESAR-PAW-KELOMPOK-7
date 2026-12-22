@@ -22,6 +22,7 @@
                     ['attendances.index', 'attendances.*', 'Check-in kehadiran', false],
                     ['packages.index', 'packages.*', 'Paket membership', false],
                     ['renewals.index', 'renewals.*', 'Perpanjangan', false],
+                    ['foods.index', 'foods.*', 'Katalog makanan', false],
                     ['reports.index', 'reports.*', 'Laporan pendapatan', true],
                 ] as [$routeName, $pattern, $label, $ownerOnly])
                     @if(! $ownerOnly || auth()->user()->isOwner())
